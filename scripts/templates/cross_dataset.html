@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
   <meta http-equiv="Content-Language" content="zh-TW">
-  <title>CircDEX — 跨資料集分析</title>
+  <title>CircDEX — Cross-Dataset Analysis</title>
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
   <style>
     :root {
@@ -136,23 +136,20 @@
 <!-- Navigation -->
 <nav>
   <a href="/" class="nav-brand">Circ<span>DEX</span></a>
-  <a href="/" class="nav-link" data-en="Settings">設定</a>
-  <a href="/queue" class="nav-link" data-en="Queue">工作佇列</a>
-  <a href="/cross_dataset" class="nav-link active" data-en="Cross-Dataset">跨資料集</a>
+  <a href="/" class="nav-link">Settings</a>
+  <a href="/queue" class="nav-link">Queue</a>
+  <a href="/cross_dataset" class="nav-link active">Cross-Dataset</a>
   <div class="nav-spacer"></div>
-  <button class="lang-btn" onclick="switchLang()">EN</button>
 </nav>
 
 <div class="container">
-  <h1 class="page-title" data-en="Cross-Dataset circRNA Analysis">跨資料集 circRNA 分析</h1>
-  <p class="page-sub" data-en="Recurrent differentially expressed circRNAs across all completed datasets (edgeR primary method, nominal p < threshold, |log2FC| > threshold)">
-    整合所有已完成資料集的差異表現 circRNA（edgeR 主方法，nominal p-value 篩選）
-  </p>
+  <h1 class="page-title">Cross-Dataset circRNA Analysis</h1>
+  <p class="page-sub">Recurrent differentially expressed circRNAs across all completed datasets (edgeR primary method, nominal p < threshold, |log2FC| > threshold)</p>
 
   {% if total_datasets == 0 %}
   <div class="empty">
     <span class="empty-icon">📂</span>
-    <span data-en="No completed datasets found. Run analyses first.">尚未找到已完成的資料集，請先執行 pipeline 分析。</span>
+    <span>No completed datasets found. Run analyses first.</span>
   </div>
   {% else %}
 
@@ -160,50 +157,50 @@
   <div class="stat-row">
     <div class="stat-card">
       <div class="stat-val" id="sc-datasets">{{ total_datasets }}</div>
-      <div class="stat-lbl" data-en="Datasets analyzed">已分析資料集</div>
+      <div class="stat-lbl">Datasets analyzed</div>
     </div>
     <div class="stat-card">
       <div class="stat-val" id="sc-recurrent">{{ total_recurrent }}</div>
-      <div class="stat-lbl" data-en="Recurrent circRNAs (≥2 datasets)">跨 2+ 資料集重現</div>
+      <div class="stat-lbl">Recurrent circRNAs (≥2 datasets)</div>
     </div>
     <div class="stat-card">
       {%- set n3 = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.n_datasets >= 3 %}{% set n3.count = n3.count + 1 %}{% endif %}{% endfor %}
       <div class="stat-val" id="sc-highconf">{{ n3.count }}</div>
-      <div class="stat-lbl" data-en="High-confidence (≥3 datasets)">高可信 (≥3 資料集)</div>
+      <div class="stat-lbl">High-confidence (≥3 datasets)</div>
     </div>
     <div class="stat-card">
       {%- set ncons = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.direction != 'mixed' %}{% set ncons.count = ncons.count + 1 %}{% endif %}{% endfor %}
       <div class="stat-val" id="sc-consistent">{{ ncons.count }}</div>
-      <div class="stat-lbl" data-en="Consistent direction">方向一致</div>
+      <div class="stat-lbl">Consistent direction</div>
     </div>
     <div class="stat-card">
       {%- set nkn = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.circbase_id != 'novel' %}{% set nkn.count = nkn.count + 1 %}{% endif %}{% endfor %}
       <div class="stat-val" id="sc-circbase">{{ nkn.count }}</div>
-      <div class="stat-lbl" data-en="In circBase">已收錄 circBase</div>
+      <div class="stat-lbl">In circBase</div>
     </div>
   </div>
 
   <!-- ── Dataset overview ── -->
   <div class="section">
     <div class="section-title">
-      📊 <span data-en="Dataset Overview">資料集概覽</span>
+      📊 <span>Dataset Overview</span>
     </div>
     <div style="overflow-x:auto">
     <table class="ds-table">
       <thead>
         <tr>
-          <th style="width:34px;text-align:center" title="勾選要納入 UpSet 的資料集"><input type="checkbox" id="ds-check-all" checked onclick="upsetToggleAllFromHeader(this)"></th>
-          <th data-en="Dataset">資料集</th>
-          <th data-en="Cancer Type">癌症類型</th>
-          <th data-en="Organ">器官</th>
-          <th data-en="Pairs">配對數</th>
-          <th data-en="Tested">Tested</th>
-          <th data-en="Sig. DECs">顯著 DEC</th>
-          <th data-en="Up">上調</th>
-          <th data-en="Down">下調</th>
+          <th style="width:34px;text-align:center" title="Datasets to include in the UpSet plot"><input type="checkbox" id="ds-check-all" checked onclick="upsetToggleAllFromHeader(this)"></th>
+          <th>Dataset</th>
+          <th>Cancer Type</th>
+          <th>Organ</th>
+          <th>Pairs</th>
+          <th>Tested</th>
+          <th>Sig. DECs</th>
+          <th>Up</th>
+          <th>Down</th>
         </tr>
       </thead>
       <tbody>
@@ -222,14 +219,14 @@
             <span class="legacy-gen-badge"
                   title="此報告由 2026-08 世代的產生器產生，與其餘報告不可直接比較"
                   data-title-en="This report was built by the 2026-08 generation of the generator; not directly comparable to the others"
-                  data-en="⚠ legacy">⚠ 舊世代</span>
+                 >⚠ legacy</span>
             {% endif %}
             {% if gse_id in NOT_IN_PAPER %}
-            <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font-size:10px;font-weight:600;background:#fde8e8;color:#b02a2a;vertical-align:middle" title="不在論文的 15 個 pan-cancer 資料集內" data-en="not in paper">未進論文</span>
+            <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font-size:10px;font-weight:600;background:#fde8e8;color:#b02a2a;vertical-align:middle" title="Not in the paper's 15 pan-cancer datasets">not in paper</span>
             {% endif %}
           </td>
           <td>
-            <span data-en="{{ meta.get('cancer', gse_id) }}">{{ meta.get('cancer_zh', meta.get('cancer', gse_id)) }}</span>
+            <span>{{ meta.get('cancer', gse_id) }}</span>
           </td>
           <td><span class="organ-chip">{{ meta.get('organ', '—') }}</span></td>
           <td style="text-align:center">{{ meta.get('n_pairs', '—') }}</td>
@@ -247,60 +244,56 @@
   <!-- ── Cross-dataset heatmap ── -->
   <div class="section">
     <div class="section-title" style="justify-content:space-between">
-      <span>🗺 <span data-en="Cross-Dataset Heatmap (log2FC, top 60 recurrent)">跨資料集 Heatmap（log2FC，前 60 個重現 circRNA）</span></span>
+      <span>🗺 <span>Cross-Dataset Heatmap (log2FC, top 60 recurrent)</span></span>
       <button id="dend-toggle-btn" class="btn-sm" onclick="toggleDendrogram()"
-              data-en="🌲 Hide Dendrogram" style="font-size:12px">🌲 隱藏樹狀圖</button>
+              style="font-size:12px">🌲 Hide Dendrogram</button>
     </div>
-    <p style="font-size:12px;color:#64748b;margin-bottom:12px" data-en="Red = upregulated, Green = downregulated, Grey = not detected. Row dendrogram clusters circRNAs by log2FC pattern.">
-      紅色 = 上調；綠色 = 下調；灰色 = 未偵測。左側樹狀圖依 log2FC 模式對 circRNA 進行分群。
-    </p>
+    <p style="font-size:12px;color:#64748b;margin-bottom:12px">Red = upregulated, Green = downregulated, Grey = not detected. Row dendrogram clusters circRNAs by log2FC pattern.</p>
     <div id="cross-heatmap" style="width:100%;min-height:400px"></div>
   </div>
 
   <!-- ── UpSet plot ── -->
   <div class="section">
     <div class="section-title">
-      <span>⬡ <span data-en="UpSet Plot — Intersection Analysis">UpSet Plot — 交集分析</span></span>
+      <span>⬡ <span>UpSet Plot — Intersection Analysis</span></span>
     </div>
     <!-- Legend row -->
     <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12px;color:#475569;margin-bottom:8px">
       <div style="display:flex;align-items:center;gap:5px">
         <span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:50%;flex-shrink:0"></span>
-        <span data-en="Dataset participates in this intersection">藍點：該資料集參與此交集</span>
+        <span>Dataset participates in this intersection</span>
       </div>
       <div style="display:flex;align-items:center;gap:5px">
         <span style="display:inline-block;width:10px;height:10px;background:#e2e8f0;border-radius:50%;flex-shrink:0"></span>
-        <span data-en="Dataset not in this intersection">灰點：不參與</span>
+        <span>Dataset not in this intersection</span>
       </div>
     </div>
     <!-- Reading guide -->
     <div style="font-size:11.5px;color:#64748b;margin-bottom:12px;line-height:1.6;background:#f8fafc;border-left:3px solid #3b82f6;padding:6px 10px;border-radius:0 4px 4px 0">
-      <b data-en="How to read:">如何閱讀：</b>
-      <span data-en="Each bar = one group of circRNAs sharing the same combination of datasets. Bar height = circRNA count. Dots below show which datasets are in that combination (connected dots = all involved). Left labels show cancer type and total significant circRNA count. Hover over bars for details.">
-        每個直條代表一組具有相同「資料集組合」的 circRNA；直條高度 = circRNA 數量。下方點陣顯示哪些資料集參與（有連線的藍點 = 這些資料集共同擁有）。左側標籤為癌症類型及顯著 circRNA 總數。滑鼠懸停直條可看詳細組合。
-      </span>
+      <b>How to read:</b>
+      <span>Each bar = one group of circRNAs sharing the same combination of datasets. Bar height = circRNA count. Dots below show which datasets are in that combination (connected dots = all involved). Left labels show cancer type and total significant circRNA count. Hover over bars for details.</span>
     </div>
     <!-- Dataset selection controls (drives the UpSet plot) -->
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
-      <span style="font-size:11.5px;color:#64748b" data-en="Datasets in plot:">UpSet 納入：</span>
-      <button class="btn-sm" onclick="upsetSelectAll()" data-en="All">全選</button>
-      <button class="btn-sm" onclick="upsetSelectNone()" data-en="None">全不選</button>
-      <button class="btn-sm" onclick="upsetSelectPreset()" data-en="15 pan-cancer (paper)">15 個 pan-cancer（論文）</button>
+      <span style="font-size:11.5px;color:#64748b">Datasets in plot:</span>
+      <button class="btn-sm" onclick="upsetSelectAll()">All</button>
+      <button class="btn-sm" onclick="upsetSelectNone()">None</button>
+      <button class="btn-sm" onclick="upsetSelectPreset()">15 pan-cancer (paper)</button>
       <span style="font-size:11.5px;color:#334155;margin-left:4px">
-        <span data-en="Selected:">已選</span>
+        <span>Selected:</span>
         <strong id="upset-sel-count">—</strong>
-        <span data-en="datasets">個</span>
+        <span>datasets</span>
       </span>
     </div>
     <!-- Sort mode toggle -->
     <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
-      <span style="font-size:11.5px;color:#64748b;" data-en="Sort by:">排序方式：</span>
+      <span style="font-size:11.5px;color:#64748b;">Sort by:</span>
       <button id="upset-btn-degree" class="upset-mode-btn active"
               onclick="setUpsetMode('degree')"
-              data-en="By degree (5→1 datasets)">依交集層數（5→1 資料集）</button>
+             >By degree (5→1 datasets)</button>
       <button id="upset-btn-count" class="upset-mode-btn"
               onclick="setUpsetMode('count')"
-              data-en="By circRNA count (most first)">依 circRNA 數量（多→少）</button>
+             >By circRNA count (most first)</button>
     </div>
     <div id="upset-plot" style="width:100%;min-height:480px"></div>
   </div>
@@ -308,18 +301,18 @@
   <!-- ── Recurrent targets table ── -->
   <div class="section">
     <div class="section-title" style="justify-content:space-between">
-      <span>🎯 <span data-en="Recurrent Target List">重現 circRNA 清單</span></span>
+      <span>🎯 <span>Recurrent Target List</span></span>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         {% if organ_groups %}
-        <label style="font-size:13px;color:#64748b" data-en="Compare within:">比較範圍：</label>
+        <label style="font-size:13px;color:#64748b">Compare within:</label>
         <select id="organ-filter-sel" onchange="filterTable()" style="font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:6px">
-          <option value="" data-en="All datasets">全部資料集</option>
+          <option value="">All datasets</option>
           {% for organ, ids in organ_groups.items() %}
-          <option value="{{ organ }}">{{ organ }}（{{ ids|length }} 個資料集）</option>
+          <option value="{{ organ }}">{{ organ }} ({{ ids|length }} datasets)</option>
           {% endfor %}
         </select>
         {% endif %}
-        <label style="font-size:13px;color:#64748b" data-en="Min datasets:">最少資料集數：</label>
+        <label style="font-size:13px;color:#64748b">Min datasets:</label>
         <select id="min-ds-sel" onchange="filterTable()" style="font-size:13px;padding:4px 8px;border:1px solid var(--border);border-radius:6px">
           <option value="2">≥ 2</option>
           <option value="3">≥ 3</option>
@@ -334,12 +327,12 @@
         <tr>
           <th class="rank-col">#</th>
           <th onclick="sortTable('circ_id')"      data-col="circ_id">circRNA ID</th>
-          <th onclick="sortTable('gene_name')"    data-col="gene_name" data-en="Host Gene">宿主基因</th>
+          <th onclick="sortTable('gene_name')"    data-col="gene_name">Host Gene</th>
           <th onclick="sortTable('circbase_id')"  data-col="circbase_id">circBase ID</th>
-          <th onclick="sortTable('n_datasets')"   data-col="n_datasets" data-en="# Datasets">資料集數</th>
-          <th onclick="sortTable('avg_abs_lfc')"  data-col="avg_abs_lfc" data-en="Avg |log2FC|">平均 |log2FC|</th>
-          <th data-en="Direction">方向</th>
-          <th data-en="Detected in Datasets">出現於資料集</th>
+          <th onclick="sortTable('n_datasets')"   data-col="n_datasets"># Datasets</th>
+          <th onclick="sortTable('avg_abs_lfc')"  data-col="avg_abs_lfc">Avg |log2FC|</th>
+          <th>Direction</th>
+          <th>Detected in Datasets</th>
         </tr>
       </thead>
       <tbody id="rec-tbody">
@@ -506,7 +499,7 @@ function _drawHeatmap(dsNames, circIds, geneNames, cbIds, matrixRows) {
   if (!window.Plotly) return;
   const n = circIds.length;
   const el = document.getElementById('cross-heatmap');
-  if (n === 0) { if (el) el.innerHTML = '<p style="color:#94a3b8;font-size:13px;padding:20px 0">此範圍內沒有跨資料集重現的 circRNA。</p>'; return; }
+  if (n === 0) { if (el) el.innerHTML = '<p style="color:#94a3b8;font-size:13px;padding:20px 0">No cross-dataset recurrent circRNAs in this range.</p>'; return; }
   if (el && !el.querySelector('.plot-container')) el.innerHTML = '';
 
   const ylbls = circIds.map((id, i) => {
@@ -890,7 +883,7 @@ function _syncRowDetail(tr, scopeSet) {
       viewDir = (nUp && nDn) ? 'mixed' : (nUp ? 'up' : (nDn ? 'down' : 'mixed'));
     }
   }
-  if (lfcCell) { lfcCell.textContent = viewLfc; lfcCell.title = approx ? '依勾選子集重算（近似，每組僅小數一位）' : ''; }
+  if (lfcCell) { lfcCell.textContent = viewLfc; lfcCell.title = approx ? 'Recomputed for the selected subset (approximate; one decimal per group)' : ''; }
   if (dirCell) _setDirArrow(dirCell, viewDir);
   tr.dataset.vlfc = viewLfc;
   tr.dataset.vdir = viewDir;
@@ -942,10 +935,10 @@ function filterTable() {
     const nSel = selSet ? selSet.size : 0;
     const totalDs = (typeof UPSET_DATA !== 'undefined' && UPSET_DATA.sets) ? UPSET_DATA.sets.length : nSel;
     el.textContent = organ
-      ? `${organ} 範圍內顯示 ${vis} 個 circRNA（共 ${(ORGAN_GROUPS[organ]||[]).length} 個資料集）`
+      ? `${vis} circRNAs shown within ${organ} (${(ORGAN_GROUPS[organ]||[]).length} datasets)`
       : (selSet && nSel < totalDs)
-        ? `已選 ${nSel} 組資料集，顯示 ${vis} 個 circRNA`
-        : `顯示 ${vis} 個 circRNA`;
+        ? `${nSel} datasets selected — ${vis} circRNAs shown`
+        : `${vis} circRNAs shown`;
   }
 
   _updateHeatmapForOrgan(organ);
@@ -1011,7 +1004,7 @@ function exportCSV() {
 }
 
 // ── Lang switcher ─────────────────────────────────────────────────────────────
-let _LANG = localStorage.getItem('circrna_lang') || 'zh';
+let _LANG = 'en';
 function switchLang() {
   _LANG = _LANG === 'zh' ? 'en' : 'zh';
   localStorage.setItem('circrna_lang', _LANG);

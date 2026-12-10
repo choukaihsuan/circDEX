@@ -319,7 +319,7 @@ def _venn_3_svg(sig_sets: dict, lfc: float, de_lookup: dict = None) -> str:
             continue
         has_data = bool(de_lookup) and region in venn_region_data
         cursor    = "cursor:pointer" if has_data else ""
-        hover_tip = f'title="點擊查看 {v} 個 circRNA / Click to view {v} circRNAs"' if has_data else ""
+        hover_tip = f'title="Click to view {v} circRNAs"' if has_data else ""
         onclick   = f'onclick="showVennRegion(\'{region}\')"' if has_data else ""
         # larger transparent click target
         svg_parts.append(f'<rect x="{rx-16}" y="{ry-14}" width="32" height="28" '
@@ -781,7 +781,7 @@ _STYLE = """
 _SCRIPT = """
 <script>
 // ── Language switcher ─────────────────────────────────────────────────────────
-let _LANG = localStorage.getItem('circrna_report_lang') || 'zh';
+let _LANG = 'en';
 const _LS = {
   zh: {
     hmStatus:   (n,u,d)=>`（已顯示 ${n} 筆；資料庫最多 ${u} up + ${d} down）`,
@@ -861,10 +861,11 @@ function _updateBMFilterBtnLabels() {
   });
 }
 
-(function() {
-  var saved = localStorage.getItem('circrna_report_lang');
-  if (saved === 'en') switchReportLang('en');
-})();
+// Report is English-primary; no language toggle. This block sits in <head>, so
+// wait for the DOM (setTimeout lets the other DOMContentLoaded handlers run first).
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() { switchReportLang('en'); }, 0);
+});
 
 function _cbLink(cb) {
   // Render a circbase_id value as a link to its circBase record page.
@@ -1404,10 +1405,10 @@ def _biomarker_section(candidate_file: str,
     <span style="font-size:12px;color:#666" data-en="View:">檢視：</span>
     <button id="bm-view-pass" class="bm-view-btn" onclick="setBmView('pass')"
       style="font-size:12px;padding:3px 12px;border:1px solid #bbb;border-radius:12px;background:#2c6fad;color:white;cursor:pointer"
-      data-count="{n_pass}">通過者（{n_pass}）</button>
+      data-count="{n_pass}">Passing ({n_pass})</button>
     <button id="bm-view-all" class="bm-view-btn" onclick="setBmView('all')"
       style="font-size:12px;padding:3px 12px;border:1px solid #bbb;border-radius:12px;background:white;color:#555;cursor:pointer"
-      data-count="{n_total}">全部候選（{n_total}）</button>
+      data-count="{n_total}">All candidates ({n_total})</button>
   </div>"""
     shown_df = rows_df.copy()
     if "circ_id" in shown_df.columns and interactions is not None:
@@ -2543,11 +2544,11 @@ function _drawCircleRNA(circId, container) {{
       // nm=0 + ENCORI → fallback badge (no arc drawn); show as CLIP count not sites
       const encoriFallback=(e.nm===0&&(e.src||'').includes('ENCORI'));
       const siteStr=encoriFallback
-        ?`<span style="color:#aaa" title="ENCORI 染色體絕對座標，位置未對應至 spliced 序列">${{e.ns}} CLIP</span>`
+        ?`<span style="color:#aaa" title="ENCORI chromosomal absolute coordinates; not mapped to the spliced sequence">${{e.ns}} CLIP</span>`
         :(e.nm>0&&e.nm<e.ns?`${{e.nm}}/${{e.ns}} sites`:`${{e.ns}} sites`);
       const borderStyle=encoriFallback?'border:1px dashed #ccc;opacity:.7':'border:1px solid #eee';
       legHtml+=`<span id="_leg_rbp_${{e.num}}" onclick="_toggleBadge('rbp',${{e.num}},this)"
-        title="${{encoriFallback?'ENCORI (染色體絕對座標，badge 為均分位置)':_LS[_LANG||'zh'].toggleTip}}" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:1px 3px;border-radius:3px;${{borderStyle}}">
+        title="${{encoriFallback?'ENCORI (chromosomal absolute coordinates; badges evenly spaced)':_LS[_LANG||'zh'].toggleTip}}" style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:1px 3px;border-radius:3px;${{borderStyle}}">
         ${{badge(e.color,e.num)}}${{e.name}} (${{siteStr}})${{e.src?srcBadge(e.src):''}}</span>`;
     }});
     legHtml+='</div></div>';
@@ -2802,7 +2803,7 @@ function _buildInteractionTable(rows, keys, headers, circId, tableType) {{
         // ENCORI entries use absolute genomic coords — cannot map to spliced position
         const encoriAbs=(r.source||'').includes('ENCORI') && mapped===0;
         if(encoriAbs) {{
-          html+=`<td data-val="0" title="ENCORI 提供染色體絕對座標，無法直接對應至 spliced 序列位置"><span style="color:#bbb;font-size:11px">—</span></td>`;
+          html+=`<td data-val="0" title="ENCORI provides chromosomal absolute coordinates, which cannot be mapped to spliced-sequence positions"><span style="color:#bbb;font-size:11px">—</span></td>`;
         }} else if(mapped===0) {{
           html+=`<td data-val="0"><span style="color:#bbb;font-size:11px">0</span></td>`;
         }} else if(mapped<total) {{
@@ -2973,7 +2974,7 @@ function _showSitePanel(wrap,type,num){{
   wrap.querySelectorAll('._arc_lbl').forEach(g=>g.style.visibility='hidden');
   wrap.querySelectorAll(`._arc_lbl[data-arc-type="${{type}}"][data-arc-num="${{num}}"]`).forEach(g=>g.style.visibility='');
   let h=`<div style="font-weight:600;margin-bottom:4px;color:#446;font-size:10px;word-break:break-all">${{data.name}}</div>`;
-  h+='<div style="font-size:9px;color:#888;margin-bottom:5px">點擊字母切換顯示 / Click to toggle</div>';
+  h+='<div style="font-size:9px;color:#888;margin-bottom:5px">Click letter to toggle</div>';
   h+='<div style="max-height:320px;overflow-y:auto">';
   data.arcs.forEach(arc=>{{
     h+=`<div onclick="_toggleSite('${{arc.id}}',this)" style="display:flex;align-items:center;gap:5px;cursor:pointer;padding:2px 4px;border-radius:4px;margin-bottom:3px;transition:opacity .15s">
@@ -3306,8 +3307,8 @@ function _renderBiomarkerTable(method, md) {{
   const banner = document.getElementById('bm-no-pass');
   if (banner) banner.style.display = (bt.n_pass === 0 && _bmView === 'pass') ? 'block' : 'none';
   const bp = document.getElementById('bm-view-pass'), ba = document.getElementById('bm-view-all');
-  if (bp) {{ bp.textContent = `通過者（${{bt.n_pass}}）`; bp.style.background = _bmView === 'pass' ? '#2c6fad' : 'white'; bp.style.color = _bmView === 'pass' ? 'white' : '#555'; }}
-  if (ba) {{ ba.textContent = `全部候選（${{bt.n_total}}）`; ba.style.background = _bmView === 'all' ? '#2c6fad' : 'white'; ba.style.color = _bmView === 'all' ? 'white' : '#555'; }}
+  if (bp) {{ bp.textContent = `Passing (${{bt.n_pass}})`; bp.style.background = _bmView === 'pass' ? '#2c6fad' : 'white'; bp.style.color = _bmView === 'pass' ? 'white' : '#555'; }}
+  if (ba) {{ ba.textContent = `All candidates (${{bt.n_total}})`; ba.style.background = _bmView === 'all' ? '#2c6fad' : 'white'; ba.style.color = _bmView === 'all' ? 'white' : '#555'; }}
   const mLabels = {{'edgeR_ciriquant':'edgeR (FSJ offset)','deseq2':'DESeq2','limma':'limma-voom'}};
   const bm_h2 = document.getElementById('biomarker-section-title');
   if (bm_h2) bm_h2.textContent = `Biomarker Candidates [${{mLabels[method] || method}}]`;
@@ -3697,10 +3698,6 @@ function _drawClustHeatmap() {{
     <span class="method-tag" style="font-size:12px">{de_method}</span>
     <span style="font-size:11px;color:rgba(255,255,255,.35);padding:0 4px">{datetime.now().strftime('%Y-%m-%d')}</span>
     <button class="print-btn" data-en="🖨 Print / PDF" onclick="window.print()">🖨 列印 / PDF</button>
-    <div style="display:flex;gap:3px;margin-left:4px">
-      <button class="lang-btn-rpt active" data-lang="zh" onclick="switchReportLang('zh')">中文</button>
-      <button class="lang-btn-rpt" data-lang="en" onclick="switchReportLang('en')">EN</button>
-    </div>
   </div>
 </div>
   {"<p style='font-size:12px;color:#888;margin-top:20px'>Interaction data pre-fetched for "

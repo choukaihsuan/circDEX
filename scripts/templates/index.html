@@ -165,13 +165,6 @@
     .comp-row .switch-lite input { width: auto; }
     .comp-row .comp-w { width: 80px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
 
-    /* ── Language Switcher (light context, forms etc.) ── */
-    .lang-btn { padding:4px 12px; border:1.5px solid var(--border); border-radius:6px;
-                font-size:12px; font-weight:700; cursor:pointer; background:#fff;
-                color:var(--muted); transition:all .15s; letter-spacing:.04em; }
-    .lang-btn:hover { border-color:var(--primary); color:var(--primary); }
-    .lang-btn.active { background:var(--primary); border-color:var(--primary); color:#fff; }
-
     /* ── CircDEX Site Header ── */
     .cd-header { background:var(--midnight); padding:0 20px; display:flex;
                  align-items:center; min-height:70px; position:relative; flex-shrink:0; }
@@ -195,14 +188,6 @@
     .cd-nav-link:hover { color:white; background:rgba(255,255,255,.07); }
     .cd-nav-sep { width:1px; height:16px; background:rgba(255,255,255,.12); margin:0 3px; }
     .cd-user { font-size:11px; color:rgba(255,255,255,.34); padding:0 4px; }
-    .cd-lang-pill { display:flex; gap:2px; background:rgba(255,255,255,.06);
-                    border-radius:5px; padding:3px; margin-left:6px; }
-    .cd-header .lang-btn { background:transparent; border:1px solid rgba(255,255,255,.18);
-                            color:rgba(255,255,255,.48); font-size:11px; padding:2px 8px;
-                            border-radius:3px; font-weight:600; letter-spacing:normal; }
-    .cd-header .lang-btn:hover { background:rgba(255,255,255,.10); color:white;
-                                  border-color:rgba(255,255,255,.35); }
-    .cd-header .lang-btn.active { background:var(--bsj); color:white; border-color:var(--bsj); }
 
     /* ── Tutorial ── */
     .tut-body { display:none; margin-top:16px; }
@@ -367,38 +352,32 @@
   </a>
   <nav class="cd-nav">
     {% if running %}
-    <span class="status-pill pill-running" data-en="⏳ Running">⏳ 執行中</span>
+    <span class="status-pill pill-running">⏳ Running</span>
     {% else %}
-    <span class="status-pill pill-idle" data-en="● Idle">● 閒置</span>
+    <span class="status-pill pill-idle">● Idle</span>
     {% endif %}
     <div class="cd-nav-sep"></div>
-    <a href="/queue" class="cd-nav-link" data-en="Queue">佇列</a>
-    <a href="/cross_dataset" class="cd-nav-link" data-en="Cross-Dataset">跨資料集</a>
+    <a href="/queue" class="cd-nav-link">Queue</a>
+    <a href="/cross_dataset" class="cd-nav-link">Cross-Dataset</a>
     {% if session.email %}
     <span class="cd-user">{{ session.email }}</span>
-    <a href="/logout" class="cd-nav-link" data-en="Sign out">登出</a>
+    <a href="/logout" class="cd-nav-link">Sign out</a>
     {% endif %}
-    <div class="cd-lang-pill">
-      <button class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">中文</button>
-      <button class="lang-btn"        data-lang="en" onclick="switchLang('en')">EN</button>
-    </div>
   </nav>
 </header>
 
 <div class="container">
 
-  <!-- ── 查詢任務進度 ── -->
+  <!-- Query job progress -->
   <div class="section" style="border-color:#ddd6fe; background:linear-gradient(135deg,#faf5ff,#fff);">
-    <div class="section-title" data-en="Query Progress">查詢進度</div>
-    <h2 data-en="Enter Job ID">輸入任務編號</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;" data-en="After submitting an analysis, a job ID will be assigned (format: <code>GSE113230-F7X2</code>). Enter the ID to check progress.">
-      提交分析後系統會分配任務編號（格式：<code>GSE113230-F7X2</code>），輸入編號即可查看進度。
-    </p>
+    <div class="section-title">Query Progress</div>
+    <h2>Enter Job ID</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">After submitting an analysis, a job ID will be assigned (format: <code>GSE113230-F7X2</code>). Enter the ID to check progress.</p>
     <form method="GET" action="/status-query" style="margin:0">
       <div class="geo-row">
         <input class="job-input" type="text" name="job_id"
                placeholder="GSE113230-F7X2" autocomplete="off" required>
-        <button type="submit" class="btn btn-query" data-en="Query →">查詢進度 →</button>
+        <button type="submit" class="btn btn-query">Query →</button>
       </div>
     </form>
 
@@ -406,9 +385,7 @@
     <div style="margin-top:16px">
       <div style="font-size:12px;font-weight:600;color:var(--muted);
                   text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px"
-           data-en="Recent Jobs">
-        最近任務
-      </div>
+          >Recent Jobs</div>
       {% for job_id, job in recent_jobs %}
       <a href="/status/{{ job_id }}" class="recent-job">
         <span class="job-code">{{ job_id }}</span>
@@ -420,88 +397,44 @@
     {% endif %}
   </div>
 
-  <!-- ── 資料集選擇指引 ── -->
+  <!-- Dataset selection guide -->
   <div class="section" id="dataset-guide-section">
     <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"
          onclick="toggleGuide()">
       <div>
-        <div class="section-title" data-en="Dataset Guide">選擇指引</div>
-        <h2 style="margin-bottom:0" data-en="📋 Dataset Selection Guide">📋 資料集選擇指引</h2>
+        <div class="section-title">Dataset Guide</div>
+        <h2 style="margin-bottom:0">📋 Dataset Selection Guide</h2>
       </div>
       <div style="display:flex;align-items:center;gap:12px">
         <button class="btn-pdf" onclick="printSection('guide',event)"
-                data-en="⬇ PDF">⬇ PDF</button>
+               >⬇ PDF</button>
         <span id="guide-arrow" style="font-size:20px;color:var(--muted)">▶</span>
       </div>
     </div>
     <div id="guide-body" class="guide-body">
       <p style="font-size:13px;color:var(--muted);margin:12px 0 14px">
-        在 GEO 搜尋新資料集前，確認以下條件可大幅提升 circRNA 分析品質與 DE 顯著性。
+        Verify these conditions before searching for a new dataset on GEO to maximize circRNA detection quality and DE significance.
       </p>
-
-      <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#0f766e;">✅ 必要條件 Checklist</div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#0f766e;">✅ Required Conditions Checklist</div>
       <ul class="guide-checklist">
-        <li><span class="gi">✅</span><span><b>Read length ≥ 100 bp PE</b>（BSJ 偵測需跨 back-splice junction）</span></li>
-        <li><span class="gi">✅</span><span><b>Total RNA（rRNA-depleted）</b>，非 poly-A selection</span></li>
-        <li><span class="gi">✅</span><span><b>每組 ≥ 3 replicates</b>（建議 ≥ 5 以通過 FDR 校正）</span></li>
-        <li><span class="gi">✅</span><span><b>明確 case vs. control</b>（tumor/normal、treatment/vehicle）</span></li>
-        <li><span class="gi">⚠️</span><span>定序深度 <b>≥ 50 M reads/sample</b>（&lt;30M 偵測力明顯下降）</span></li>
-        <li><span class="gi">⚠️</span><span>組織樣本優先（cell line circRNA 較少，biomarker 轉化性低）</span></li>
+        <li><span class="gi">✅</span><span><b>Read length ≥ 100 bp PE</b> (BSJ detection requires reads spanning the back-splice junction)</span></li>
+        <li><span class="gi">✅</span><span><b>Total RNA (rRNA-depleted)</b>, not poly-A selection</span></li>
+        <li><span class="gi">✅</span><span><b>≥ 3 replicates per group</b> (≥ 5 recommended to pass FDR correction)</span></li>
+        <li><span class="gi">✅</span><span><b>Clear case vs. control</b> (tumor/normal, treatment/vehicle)</span></li>
+        <li><span class="gi">⚠️</span><span>Sequencing depth <b>≥ 50M reads/sample</b> (&lt;30M significantly reduces sensitivity)</span></li>
+        <li><span class="gi">⚠️</span><span>Tissue samples preferred (cell lines have fewer circRNAs; low biomarker translatability)</span></li>
       </ul>
-
-      <div style="font-weight:700;font-size:13px;margin:14px 0 8px;color:#0f766e;">📊 關鍵因子速查</div>
+      <div style="font-weight:700;font-size:13px;margin:14px 0 8px;color:#0f766e;">📊 Key Factor Quick Reference</div>
       <table class="guide-factor-table">
-        <thead>
-          <tr><th>因子</th><th class="gf-ok">✅ 推薦</th><th class="gf-warn">⚠️ 可接受</th><th class="gf-bad">❌ 避免</th></tr>
-        </thead>
+        <thead><tr><th>Factor</th><th class="gf-ok">✅ Recommended</th><th class="gf-warn">⚠️ Acceptable</th><th class="gf-bad">❌ Avoid</th></tr></thead>
         <tbody>
-          <tr>
-            <td><b>Read length</b></td>
-            <td>≥ 150 bp PE</td>
-            <td>75–100 bp PE</td>
-            <td>50 bp PE（DCC 幾乎失效，需 adaptive fallback）</td>
-          </tr>
-          <tr>
-            <td><b>RNA-seq 方式</b></td>
-            <td>Total RNA（rRNA-depleted）</td>
-            <td>RNase R enriched（circRNA 超富集）</td>
-            <td>poly-A selection（circRNA ≈ 0）</td>
-          </tr>
-          <tr>
-            <td><b>樣本類型</b></td>
-            <td>組織（tumor vs. normal）</td>
-            <td>細胞株 KO/OE（機制研究）</td>
-            <td>細胞株藥物處理（circRNA 變化極少）</td>
-          </tr>
-          <tr>
-            <td><b>樣本數</b></td>
-            <td>≥ 5 vs. 5（FDR 校正有效）</td>
-            <td>3 vs. 3（需用 nominal p-value）</td>
-            <td>&lt; 3 per group（統計功率不足）</td>
-          </tr>
-          <tr>
-            <td><b>設計</b></td>
-            <td>配對（同患者 tumor+normal）</td>
-            <td>獨立樣本</td>
-            <td>—</td>
-          </tr>
+          <tr><td><b>Read length</b></td><td>≥ 150 bp PE</td><td>75–100 bp PE</td><td>50 bp PE (DCC nearly fails; adaptive fallback required)</td></tr>
+          <tr><td><b>RNA-Seq type</b></td><td>Total RNA (rRNA-depleted)</td><td>RNase R enriched</td><td>poly-A selection (circRNA ≈ 0)</td></tr>
+          <tr><td><b>Sample type</b></td><td>Tissue (tumor/normal)</td><td>Cell line (KO/OE)</td><td>Cell line + drug (limited circRNA DE)</td></tr>
+          <tr><td><b>Sample count</b></td><td>≥ 5 per group</td><td>3–4 per group</td><td>&lt;3 per group (insufficient statistical power)</td></tr>
+          <tr><td><b>Study design</b></td><td>Paired tumor/normal (same patient)</td><td>Unpaired tumor vs. normal</td><td>No control group</td></tr>
         </tbody>
-      </table>
-
-      <div style="margin-top:14px;padding:10px 12px;background:#fef3c7;border-radius:8px;
-                  font-size:12px;color:#92400e;line-height:1.6;">
-        💡 <b>已分析資料集</b>：
-        <b>GSE113230</b>（TNBC，150bp，9,349 circRNAs，482 DE，✅ 最佳示範）・
-        <b>GSE58135</b>（乳癌，50bp，⚠️ DCC 失效→ adaptive fallback，1,607 circRNAs）・
-        <b>GSE323364</b>（TNBC 細胞株，150bp，⚠️ 藥物處理 DE 極少）・
-        <b>GSE133998</b>（乳癌，150bp，配對設計，10,979 circRNAs，✅ 樣本最多）
-      </div>
-
-      <div style="margin-top:10px;font-size:12px;color:var(--muted)">
-        <b>GEO 查詢方法</b>：Series 頁面 → Library Strategy（確認非 AMPLICON）、Library Selection（確認非 POLY_A）、
-        SRA run info 的 <code>avgLength</code> 欄（read length）、<code>spots</code> 欄（PE: spots×2 = total reads）
-      </div>
-    </div>
+      </table></div>
   </div>
 
   <!-- ── Tutorial ── -->
@@ -509,263 +442,237 @@
     <div style="display:flex;align-items:center;justify-content:space-between;cursor:pointer"
          onclick="toggleTutorial()">
       <div>
-        <div class="section-title" style="color:#7c3aed" data-en="Tutorial">使用教學</div>
-        <h2 style="margin-bottom:0" data-en="📖 Pipeline Tutorial">📖 Pipeline 使用教學</h2>
+        <div class="section-title" style="color:#7c3aed">Tutorial</div>
+        <h2 style="margin-bottom:0">📖 Pipeline Tutorial</h2>
       </div>
       <div style="display:flex;align-items:center;gap:12px">
         <button class="btn-pdf" onclick="printSection('tutorial',event)"
-                data-en="⬇ PDF">⬇ PDF</button>
+               >⬇ PDF</button>
         <span id="tut-arrow" style="font-size:20px;color:var(--muted)">▶</span>
       </div>
     </div>
 
     <div id="tut-body" class="tut-body">
       <p id="tut-intro" style="font-size:13px;color:var(--muted);margin:12px 0 16px"
-         data-en="This tutorial covers the complete workflow from dataset selection to report interpretation.">
-        從選擇資料集到解讀報告，以下教學涵蓋完整分析流程與結果解讀說明。
-      </p>
+        >This tutorial covers the complete workflow from dataset selection to report interpretation.</p>
 
       <!-- Tab bar -->
       <div class="tut-tabs">
-        <button class="tut-tab active" onclick="switchTutTab(this,'tut-workflow')" data-en="⚙️ Workflow">⚙️ 操作流程</button>
-        <button class="tut-tab"        onclick="switchTutTab(this,'tut-report')"  data-en="📊 Report Guide">📊 報告解讀</button>
+        <button class="tut-tab active" onclick="switchTutTab(this,'tut-workflow')">⚙️ Workflow</button>
+        <button class="tut-tab"        onclick="switchTutTab(this,'tut-report')" >📊 Report Guide</button>
       </div>
 
-      <!-- ══ Panel 1: 操作流程 ══ -->
+      <!-- Panel 1: Workflow -->
       <div class="tut-panel active" id="tut-workflow">
-
-        <!-- Pipeline diagram -->
-        <div style="text-align:center;margin:4px 0 20px;">
-          <img src="/static/pipeline_diagram2.png?v=7" alt="circRNA Analysis Pipeline"
-               style="max-width:100%;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.08);cursor:zoom-in;"
-               onclick="openLightbox('/static/pipeline_diagram2.png?v=7')"
-               title="點擊放大 / Click to zoom">
-          <div style="font-size:11px;color:var(--muted);margin-top:6px;" data-en="Click diagram to zoom">點擊圖片可放大</div>
+      <div style="text-align:center;margin:4px 0 20px;">
+        <img src="/static/pipeline_diagram2.png?v=7" alt="circRNA Analysis Pipeline"
+             style="max-width:100%;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.08);cursor:zoom-in;"
+             onclick="openLightbox('/static/pipeline_diagram2.png?v=7')"
+             title="Click to zoom">
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Click diagram to zoom</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4>Select a GEO Dataset</h4>
+          <img class="tut-shot" src="/static/tutorial/step1_en.png" alt="Dataset Selection Guide screenshot"
+               onclick="openLightbox('/static/tutorial/step1_en.png')">
+          <p>Search for circRNA-related studies on <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank">NCBI GEO</a>.
+             Verify these three key fields for your target Series:</p>
+          <dl class="tut-kv">
+            <dt>Library Strategy</dt><dd>RNA-Seq (not miRNA-Seq / ChIP-Seq)</dd>
+            <dt>Library Selection</dt><dd><b>TOTAL</b> or <b>other</b> (rRNA-depleted); avoid <b>POLY_A</b></dd>
+            <dt>avgLength (SRA RunInfo)</dt><dd>≥ 100 bp (150 bp PE is optimal)</dd>
+          </dl>
+          <div class="tip-box">💡 Open the "Dataset Selection Guide" above for a detailed factor table and list of tested datasets.</div>
         </div>
-
-        <!-- Step 1 -->
-        <div class="step-card">
-          <div class="step-num">1</div>
-          <div class="step-content">
-            <h4>選擇適合的 GEO 資料集</h4>
-            <img class="tut-shot" src="/static/tutorial/step1.png" alt="資料集選擇指引截圖"
-                 onclick="openLightbox('/static/tutorial/step1.png')">
-            <p>在 <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank">NCBI GEO</a> 搜尋 circRNA 相關研究。
-               找到目標 Series 後，確認以下三項關鍵欄位：</p>
-            <dl class="tut-kv">
-              <dt>Library Strategy</dt><dd>RNA-Seq（非 miRNA-Seq / ChIP-Seq）</dd>
-              <dt>Library Selection</dt><dd><b>TOTAL</b> 或 <b>other</b>（rRNA-depleted）；避免 <b>POLY_A</b></dd>
-              <dt>avgLength（SRA RunInfo）</dt><dd>≥ 100 bp（150 bp PE 最佳）</dd>
-            </dl>
-            <div class="tip-box">💡 點開上方「資料集選擇指引」可查看詳細因子評分表與已測試資料集清單。</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4>Configure Analysis Parameters (Steps 1–3)</h4>
+          <img class="tut-shot" src="/static/tutorial/step2_en.png" alt="Step 1-3 configuration forms screenshot"
+               onclick="openLightbox('/static/tutorial/step2_en.png')">
+          <p>Fill in the Step 1–3 forms below the launch panel:</p>
+          <dl class="tut-kv">
+            <dt>Step 1 — Detection tools</dt>
+            <dd>Default: <b>CIRIquant + DCC (consensus mode)</b>. For read length ≤ 75 bp, use CIRIquant only.
+                Enable "Adaptive fallback" to auto-downgrade to single-tool mode when detection counts are severely imbalanced.</dd>
+            <dt>Step 2 — DE methods</dt>
+            <dd>All three methods (edgeR / DESeq2 / limma-voom) <b>always run</b>.
+                Choose a "primary display method" for the report. For small samples (n=3), recommend <b>edgeR_ciriquant</b> or <b>limma-voom</b>.</dd>
+            <dt>Step 3 — Analysis parameters</dt>
+            <dd>A two-tier panel: the common parameters (CIRIquant anchor, DCC count threshold, DE method / significance column / FDR / log₂FC, consensus min_tools / slop / max BSJ-FSJ ratio) are shown directly; the rest are under "Show all parameters". Every field is marked with its paper value and has a ↺ reset button; defaults are fine for most datasets.</dd>
+          </dl>
+          <div class="info-box">ℹ️ Click "Save Settings" to save your configuration without launching the pipeline yet.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Launch Analysis</h4>
+          <img class="tut-shot" src="/static/tutorial/step3_en.png" alt="Launch Analysis three modes screenshot"
+               onclick="openLightbox('/static/tutorial/step3_en.png')">
+          <p>Three launch modes — choose based on your data source:</p>
+          <dl class="tut-kv">
+            <dt>Mode 1: GEO One-Click</dt>
+            <dd>Enter a GSE ID (e.g. <span class="code-inline">GSE113230</span>) and click "🚀 Launch".
+                The system downloads FASTQ from SRA and runs the complete pipeline automatically.</dd>
+            <dt>Mode 2: Manual SRR List</dt>
+            <dd>Ideal for <b>selecting specific samples</b> from a large dataset, or customizing condition labels (tumor/normal, etc.).
+                Enter SRR IDs row by row, or upload a CSV (<span class="code-inline">srr_id,condition</span>).</dd>
+            <dt>Mode 3: Local FASTQ</dt>
+            <dd>If FASTQ files already exist on the server, specify the directory path. The system auto-detects read pairs
+                (_1/_2, _R1/_R2, etc.), creates symlinks, and starts from the QC step — skipping download.</dd>
+          </dl>
+          <div class="warn-box">⚠️ After launching, use the "View Status" page to monitor progress — do not refresh the settings page.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Monitor Progress</h4>
+          <img class="tut-shot" src="/static/tutorial/step4_en.png" alt="Status page analysis steps screenshot"
+               onclick="openLightbox('/static/tutorial/step4_en.png')">
+          <p>After launch, click "📊 View Status" or enter the job ID (format <span class="code-inline">GSE113230-XXXX</span>).</p>
+          <div class="tut-flow">
+            <span class="tut-flow-step">Download SRA</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">FastQC</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">fastp trim</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">CIRIquant</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">STAR ×3</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">DCC</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">Consensus filter</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">DE analysis</span><span class="tut-flow-arrow">→</span>
+            <span class="tut-flow-step">Report</span>
           </div>
+          <dl class="tut-kv">
+            <dt>CIRIquant</dt><dd>Longest step (~2–4 h/sample on NFS); up to 3 run in parallel</dd>
+            <dt>DCC</dt><dd>Requires STAR mate1/mate2 to finish first; ~15–30 min/sample</dd>
+            <dt>DE + Report</dt><dd>~10–20 min after all circRNA detection completes</dd>
+          </dl>
+          <div class="tip-box">💡 The status page auto-refreshes every 5 seconds. Completed stages are correctly inferred even after web UI restart.</div>
         </div>
-
-        <!-- Step 2 -->
-        <div class="step-card">
-          <div class="step-num">2</div>
-          <div class="step-content">
-            <h4>設定分析參數（Step 1–3）</h4>
-            <img class="tut-shot" src="/static/tutorial/step2.png" alt="Step 1-3 設定表單截圖"
-                 onclick="openLightbox('/static/tutorial/step2.png')">
-            <p>在頁面下方的 Step 1–3 表單依序設定：</p>
-            <dl class="tut-kv">
-              <dt>Step 1 — 偵測工具</dt>
-              <dd>預設選 <b>CIRIquant + DCC（共識模式）</b>；讀長 ≤ 75 bp 時只勾 CIRIquant。
-                  勾選「Adaptive fallback」可在工具偵測數嚴重失衡時自動降為單工具。</dd>
-              <dt>Step 2 — DE 方法</dt>
-              <dd>三種方法（edgeR / DESeq2 / limma-voom）<b>固定全跑</b>；
-                  選「報告主方法」決定報告預設顯示哪種結果。
-                  小樣本（n=3）建議選 <b>edgeR_ciriquant</b> 或 <b>limma-voom</b>。</dd>
-              <dt>Step 3 — 進階參數</dt>
-              <dd>min BSJ reads（過濾雜訊）、FDR / log2FC 閾值；一般保持預設即可。</dd>
-            </dl>
-            <div class="info-box">ℹ️ 設定完成後點「儲存設定」可先存下來，之後再決定是否執行。</div>
-          </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <h4>Download &amp; Interpret Results</h4>
+          <img class="tut-shot" src="/static/tutorial/step5_en.png" alt="Download report buttons screenshot"
+               onclick="openLightbox('/static/tutorial/step5_en.png')">
+          <p>When all steps complete, the "QC Report", "Analysis Report", and "Download Report" buttons appear at the bottom of the status page.</p>
+          <dl class="tut-kv">
+            <dt>report.html</dt><dd>Self-contained single HTML file; opens offline with all interactive charts</dd>
+            <dt>count_matrix.tsv</dt><dd>BSJ count matrix; usable for custom downstream analysis</dd>
+            <dt>de_results.tsv</dt><dd>Full results for all 3 DE methods (logFC, p-value, Type classification)</dd>
+          </dl>
+          <div class="info-box">ℹ️ Switch to the "📊 Report Guide" tab above to understand each section of the report.</div>
         </div>
+      </div></div><!-- /tut-workflow -->
 
-        <!-- Step 3 -->
-        <div class="step-card">
-          <div class="step-num">3</div>
-          <div class="step-content">
-            <h4>啟動分析</h4>
-            <img class="tut-shot" src="/static/tutorial/step3.png" alt="啟動分析三種方式截圖"
-                 onclick="openLightbox('/static/tutorial/step3.png')">
-            <p>共三種啟動方式，依資料來源選擇：</p>
-            <dl class="tut-kv">
-              <dt>方式一：GEO 一鍵啟動</dt>
-              <dd>輸入 GSE ID（如 <span class="code-inline">GSE113230</span>），點「🚀 一鍵啟動」。
-                  系統自動從 SRA 下載資料並執行完整 pipeline。適合大多數情況。</dd>
-              <dt>方式二：手動 SRR 清單</dt>
-              <dd>適合從大型資料集中<b>選取特定樣本</b>，或需要自訂 condition 標籤（tumor/normal 等）。
-                  可逐筆填入或上傳 CSV（格式：<span class="code-inline">srr_id,condition</span>）。</dd>
-              <dt>方式三：本地 FASTQ</dt>
-              <dd>Server 上已有 FASTQ 檔時，指定目錄路徑。系統自動偵測配對（支援 _1/_2、_R1/_R2 等格式），
-                  建立 symlink 後直接從 QC 步驟開始，略過下載。</dd>
-            </dl>
-            <div class="warn-box">⚠️ 啟動後請勿重新整理或關閉分析設定頁，改用「監控進度」頁追蹤狀態。</div>
-          </div>
-        </div>
-
-        <!-- Step 4 -->
-        <div class="step-card">
-          <div class="step-num">4</div>
-          <div class="step-content">
-            <h4>監控執行進度</h4>
-            <img class="tut-shot" src="/static/tutorial/step4.png" alt="狀態頁分析步驟截圖"
-                 onclick="openLightbox('/static/tutorial/step4.png')">
-            <p>啟動後點「查看執行狀態」或輸入任務編號（格式 <span class="code-inline">GSE113230-XXXX</span>）進入狀態頁。</p>
-            <div class="tut-flow">
-              <span class="tut-flow-step">下載 SRA</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">FastQC</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">fastp 修剪</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">CIRIquant</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">STAR ×3</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">DCC</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">共識過濾</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">DE 分析</span><span class="tut-flow-arrow">→</span>
-              <span class="tut-flow-step">報告生成</span>
-            </div>
-            <dl class="tut-kv">
-              <dt>CIRIquant</dt><dd>耗時最長（NFS 環境約 2–4 小時/樣本）；同時最多跑 3 個</dd>
-              <dt>DCC</dt><dd>需 STAR mate1/mate2 完成才能執行；約 15–30 分/樣本</dd>
-              <dt>DE + 報告</dt><dd>全部 circRNA 偵測完成後約需 10–20 分鐘</dd>
-            </dl>
-            <div class="tip-box">💡 狀態頁每 5 秒自動更新。Web UI 重啟後仍可正確推斷已完成步驟。</div>
-          </div>
-        </div>
-
-        <!-- Step 5 -->
-        <div class="step-card">
-          <div class="step-num">5</div>
-          <div class="step-content">
-            <h4>下載並解讀報告</h4>
-            <img class="tut-shot" src="/static/tutorial/step5.png" alt="下載報告按鈕截圖"
-                 onclick="openLightbox('/static/tutorial/step5.png')">
-            <p>所有步驟完成後，狀態頁頂部出現「📥 下載報告」與「🔗 在線瀏覽」按鈕。</p>
-            <dl class="tut-kv">
-              <dt>report.html</dt><dd>自包含單一 HTML 檔，可離線開啟，含所有互動式圖表</dd>
-              <dt>count_matrix.tsv</dt><dd>BSJ count 矩陣，可用於自訂下游分析</dd>
-              <dt>de_results.tsv</dt><dd>三種 DE 方法的完整結果（logFC、p-value、Type）</dd>
-            </dl>
-            <div class="info-box">ℹ️ 切換到「📊 報告解讀」頁籤，了解報告各區塊的意義與解讀重點。</div>
-          </div>
-        </div>
-
-      </div><!-- /tut-workflow -->
-
-      <!-- ══ Panel 2: 報告解讀 ══ -->
+      <!-- Panel 2: Report guide -->
       <div class="tut-panel" id="tut-report">
+      <div class="rpt-section-title">① Summary Stat-Boxes &amp; DE Method Switcher</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
+        The report header shows four stat-boxes (Total circRNAs / Significant / Up / Down) and three method toggle buttons.
+      </p>
+      <dl class="tut-kv" style="font-size:12px">
+        <dt>Total circRNAs</dt><dd>circRNAs passing consensus filter and entering DE analysis (after low-expression filtering)</dd>
+        <dt>Significant</dt><dd>circRNAs with |log2FC| ≥ threshold (default 1.0) and p-value &lt; 0.05</dd>
+        <dt>edgeR_ciriquant</dt><dd>Primary method; BSJ/FSJ ratio test; classifies Type I/II; best for small samples</dd>
+        <dt>DESeq2</dt><dd>BSJ count Wald test; poscounts normalization; most conservative</dd>
+        <dt>limma-voom</dt><dd>TMM + voom weights; most robust for sparse counts; highest DE count</dd>
+      </dl>
+      <div class="tip-box">💡 Switching methods instantly updates the Volcano, Heatmap, Top DE table, and Biomarker table — no page reload required.</div>
 
-        <div class="rpt-section-title">① Summary 統計方塊 &amp; DE 方法切換</div>
-        <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-          報告頂部顯示四個統計方塊（Total circRNAs / Significant / Up / Down）和三個方法切換按鈕。
-        </p>
-        <dl class="tut-kv" style="font-size:12px">
-          <dt>Total circRNAs</dt><dd>通過共識過濾、進入 DE 分析的 circRNA 總數（含低表達過濾後）</dd>
-          <dt>Significant</dt><dd>|log2FC| ≥ 設定閾值（預設 1.0）且 p-value &lt; 0.05 的 circRNA 數</dd>
-          <dt>edgeR_ciriquant</dt><dd>主方法；BSJ/FSJ ratio 測試，區分 Type I/II；小樣本首選</dd>
-          <dt>DESeq2</dt><dd>BSJ count Wald test；poscounts 正規化，避開全零問題；較保守</dd>
-          <dt>limma-voom</dt><dd>TMM + voom weights；稀疏計數最穩健；偵測到的 DE 數最多</dd>
-        </dl>
-        <div class="tip-box">💡 三種方法切換時，Volcano 圖、Heatmap、Top DE 表格、Biomarker 表格全部同步更新，不需重新載入頁面。</div>
+      <div class="rpt-section-title">② Venn Diagram — 3-Method Overlap</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
+        Three circles represent the significant DE circRNAs from each method. <b>Click any region</b> to view the circRNA list.
+      </p>
+      <dl class="tut-kv" style="font-size:12px">
+        <dt>Center (all 3)</dt><dd>Significant in all three methods — highest confidence; prioritize these for follow-up</dd>
+        <dt>Single-method only</dt><dd>Method-specific results; edgeR-unique often reflect FSJ ratio effects; limma-unique are often low-abundance</dd>
+        <dt>Overlap &gt; 60%</dt><dd>High cross-method agreement indicates robust DE results; small samples (n=3) typically show lower overlap</dd>
+      </dl>
 
-        <div class="rpt-section-title">② Venn Diagram — 三方法交集</div>
-        <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-          三個圓分別代表三種 DE 方法偵測到的顯著 circRNA 集合。<b>點擊任意區域</b>可看對應 circRNA 清單。
-        </p>
-        <dl class="tut-kv" style="font-size:12px">
-          <dt>三圓交集（中心）</dt><dd>三種方法均顯著，最可靠的 DE circRNA，優先關注</dd>
-          <dt>僅一圓</dt><dd>方法特異性結果；edgeR 獨有的通常是 FSJ ratio 效果；limma 獨有的多是低豐度</dd>
-          <dt>交集 &gt; 60%</dt><dd>三方法高度一致，表示 DE 結果穩健；小樣本 (n=3) 通常交集較低</dd>
-        </dl>
+      <div class="rpt-section-title">③ Type I / II Classification (edgeR_ciriquant only)</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:4px">
+        edgeR_ciriquant's BSJ/FSJ ratio test distinguishes two regulatory modes:
+      </p>
+      <div style="font-size:12px;line-height:1.7">
+        <span class="rpt-badge rpt-type1">Type I</span>
+        <b>circRNA-specific regulation</b>: BSJ count ratio changes, FSJ (linear transcript) does not. True change in circularization efficiency — the primary target for circRNA biomarker research. Typical proportion: 85–97%.<br>
+        <span class="rpt-badge rpt-type2">Type II</span>
+        <b>Dual-layer co-regulation</b>: BSJ ratio significant AND FSJ independently significant. Both circRNA and parent gene change simultaneously.<br>
+        <span class="rpt-badge rpt-ns">Type III / NS</span>
+        FSJ significant but BSJ not, or neither meets the threshold. Not counted as significant DE.
+      </div>
+      <div class="info-box">ℹ️ High Type I proportion (&gt;80%) indicates circRNA-specific regulation was found — these candidates have higher clinical biomarker potential.</div>
 
-        <div class="rpt-section-title">③ Type I / II 分類（edgeR_ciriquant 專屬）</div>
-        <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:4px">
-          edgeR_ciriquant 透過 BSJ/FSJ ratio 測試，可區分 circRNA 的調控模式：
-        </p>
-        <div style="font-size:12px;line-height:1.7">
-          <span class="rpt-badge rpt-type1">Type I</span>
-          <b>circRNA 特異性調控</b>：BSJ count ratio 改變，FSJ（線性轉錄本）不變。
-          環化效率真正改變，是 circRNA biomarker 研究的主要目標。典型比例 85–97%。<br>
-          <span class="rpt-badge rpt-type2">Type II</span>
-          <b>兩層同時調控</b>：BSJ ratio 顯著且 FSJ 獨立也顯著。circRNA + parent gene 同步改變。<br>
-          <span class="rpt-badge rpt-ns">Type III / NS</span>
-          FSJ 顯著但 BSJ 不顯著，或統計未達閾值。不計入顯著 DE。
-        </div>
-        <div class="info-box">ℹ️ 高 Type I 比例（&gt;80%）表示分析找到的是 circRNA 專一性調控，臨床生物標記潛力較高。</div>
+      <div class="rpt-section-title">④ Biomarker Candidate Table</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
+        Significant DE circRNAs are ranked by a six-dimensional composite score. Top 30 are shown.
+      </p>
+      <dl class="tut-kv" style="font-size:12px">
+        <dt>sig_norm</dt><dd>−log10(p-value); higher significance → higher score (capped at 10)</dd>
+        <dt>fc_norm</dt><dd>|log2FC|; larger effect size → higher score (capped at 5)</dd>
+        <dt>conf_norm</dt><dd>Consensus confidence: log2(BSJ+1) × coordinate agreement; higher = more reliable</dd>
+        <dt>known_bonus</dt><dd>Recorded in circBase database → +1 (known circRNA)</dd>
+        <dt>mirna_norm</dt><dd>Number of distinct miRNA sponge bindings (from CircInteractome/ENCORI)</dd>
+        <dt>rbp_norm</dt><dd>Number of distinct RBP binding sites (from CircInteractome/ENCORI)</dd>
+      </dl>
+      <div class="tip-box">💡 Click any circ_id to open a detail modal showing miRNA sponge sites, RBP binding, mini Volcano, and Heatmap.</div>
 
-        <div class="rpt-section-title">④ Biomarker 候選表</div>
-        <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-          對顯著 DE circRNA 計算六維 composite score，由高到低排列 Top 30。
-        </p>
-        <dl class="tut-kv" style="font-size:12px">
-          <dt>sig_norm</dt><dd>−log10(p-value)，越顯著分數越高（上限 10）</dd>
-          <dt>fc_norm</dt><dd>|log2FC|，效應量越大分數越高（上限 5）</dd>
-          <dt>conf_norm</dt><dd>共識 confidence score：log2(BSJ+1) × 座標一致性，越高越可靠</dd>
-          <dt>known_bonus</dt><dd>在 circBase 資料庫中有記錄 → +1（已知 circRNA）</dd>
-          <dt>mirna_norm</dt><dd>distinct miRNA sponge binding 數（來自 CircInteractome/ENCORI）</dd>
-          <dt>rbp_norm</dt><dd>distinct RBP binding 數（來自 CircInteractome/ENCORI）</dd>
-        </dl>
-        <div class="tip-box">💡 點擊任意 circ_id 可開啟詳細 modal，查看 miRNA sponge、RBP binding site、mini Volcano 與 Heatmap。</div>
+      <div class="rpt-section-title">⑤ circRNA Detail Modal — Circular Structure &amp; Interaction</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
+        Click any circ_id to open a detail window with four tabs:
+      </p>
+      <dl class="tut-kv" style="font-size:12px">
+        <dt>⬛ Circular Structure</dt>
+        <dd>Circular diagram showing exon architecture. Outer badges = miRNA binding sites; inner = RBP sites.
+            Click a badge to expand/collapse its binding info. Download as SVG.</dd>
+        <dt>📺 miRNA Sponge</dt>
+        <dd>All miRNA binding sites with Priority Score (8mer seed +4, CLIP evidence +3, circBase known +1).
+            Binding Seq column auto-fetches sequences from UCSC hg19 API. Sortable; CSV download.</dd>
+        <dt>🧬 RBP Binding</dt>
+        <dd>RBP binding site list with Priority Score including CLIP evidence, ENCORI support, in_circ classification.</dd>
+        <dt>📈 Volcano / 🔥 Heatmap</dt>
+        <dd>Mini interactive charts showing this circRNA's position in the global context. Download as PNG.</dd>
+      </dl>
+      <div class="info-box">ℹ️ miRNA and RBP data come from CircInteractome and ENCORI (union of top-50 up/down across all 3 DE methods; ~150–250 circRNAs). Entries without interaction data show "—".</div>
 
-        <div class="rpt-section-title">⑤ circRNA 詳細 Modal — Circular Structure &amp; Interaction</div>
-        <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-          點擊任意 circ_id 開啟詳細視窗，包含四個分頁：
-        </p>
-        <dl class="tut-kv" style="font-size:12px">
-          <dt>⬛ Circular Structure</dt>
-          <dd>環狀圖顯示 exon 結構；外圈 badge = miRNA binding site；內圈 = RBP binding site。
-              點擊 badge 可展開/收起對應 binding，顯示 binding 序列與位置。可下載 SVG。</dd>
-          <dt>📺 miRNA Sponge</dt>
-          <dd>所有 miRNA binding site 列表，含 Priority Score（8mer seed +4、CLIP evidence +3、已知 circBase +1）。
-              Binding Seq 欄自動從 UCSC hg19 API 取得結合序列。可排序、下載 CSV。</dd>
-          <dt>🧬 RBP Binding</dt>
-          <dd>RBP binding site 列表，Priority Score 含 CLIP evidence、ENCORI 支援、in_circ 分類。</dd>
-          <dt>📈 Volcano / 🔥 Heatmap</dt>
-          <dd>Mini 互動圖表，標示該 circRNA 在全局中的位置；可下載 PNG。</dd>
-        </dl>
-        <div class="info-box">ℹ️ miRNA 和 RBP 資料來自 CircInteractome 與 ENCORI（各取 top-50 up/down 聯集，約 150–250 個 circRNA）。無 interaction data 的 circRNA 對應欄位顯示「—」。</div>
-
-        <div class="rpt-section-title">⑥ Heatmap &amp; Volcano 操作技巧</div>
-        <dl class="tut-kv" style="font-size:12px">
-          <dt>Heatmap Top-N 控制</dt><dd>預設顯示 10 up + 10 down；可調整至最高 50+50。Tumor 欄在左（紅色），Normal 在右（綠色）</dd>
-          <dt>Volcano 標記開關</dt><dd>右上角「Heatmap circles: ON/OFF」切換 Heatmap 前 N 個 circRNA 在 Volcano 上的標記</dd>
-          <dt>圖表下載</dt><dd>Plotly 圖表右上角浮動工具列可下載 PNG；各表格右上角「⬇ CSV」可匯出資料</dd>
-          <dt>列印 / 存 PDF</dt><dd>頁面頂部「🖨 列印」按鈕，支援 @media print 排版（圖表不跨頁，表格從新頁開始）</dd>
-        </dl>
-
-      </div><!-- /tut-report -->
+      <div class="rpt-section-title">⑥ Heatmap &amp; Volcano Tips</div>
+      <dl class="tut-kv" style="font-size:12px">
+        <dt>Clustering heatmap</dt><dd>Shows all significant DE circRNAs, ordered by hierarchical row clustering (Ward linkage). Tumor columns on left (red), Normal on right (green). Use the Plotly toolbar or click-drag to zoom; double-click to reset.</dd>
+        <dt>Volcano label toggle</dt><dd>Top-right "Heatmap circles: ON/OFF" toggles markers for the heatmap circRNAs on the Volcano</dd>
+        <dt>Chart download</dt><dd>Plotly floating toolbar (top-right of each chart) → download PNG; table "⬇ CSV" buttons export data</dd>
+        <dt>Print / Save PDF</dt><dd>"🖨 Print" button at page top; @media print layout prevents page breaks inside charts</dd>
+      </dl></div><!-- /tut-report -->
 
     </div><!-- /tut-body -->
   </div><!-- /tutorial-section -->
 
-  <!-- ── 啟動分析 ── -->
+  <!-- Launch analysis -->
   <div class="section" style="border-color:#99f6e4; background:linear-gradient(135deg,#f0fdfa,#fff);">
-    <div class="section-title" data-en="Quick Start">快速入口</div>
-    <h2 data-en="Launch Analysis">啟動分析</h2>
+    <div class="section-title">Quick Start</div>
+    <h2>Launch Analysis</h2>
 
     <!-- Tab bar -->
     <div class="launch-tabs">
-      <button class="launch-tab active" onclick="switchTab('gse', this)"    data-en="🌐 GEO Dataset">🌐 GEO 資料集</button>
-      <button class="launch-tab" onclick="switchTab('manual', this)"        data-en="✏️ Manual SRR">✏️ 手動 SRR 清單</button>
-      <button class="launch-tab" onclick="switchTab('local', this)"         data-en="📁 Local FASTQ">📁 本地 FASTQ</button>
+      <button class="launch-tab active" onclick="switchTab('gse', this)"   >🌐 GEO Dataset</button>
+      <button class="launch-tab" onclick="switchTab('manual', this)"       >✏️ Manual SRR</button>
+      <button class="launch-tab" onclick="switchTab('local', this)"        >📁 Local FASTQ</button>
     </div>
 
     <!-- Panel A: GSE / SRA BioProject -->
     <div class="launch-panel active" id="panel-gse">
       <p style="font-size:13px;color:var(--muted);margin-bottom:12px;"
-         data-en="Enter a GEO or SRA accession. The system will automatically download metadata, assign tumor/normal labels, and run the full pipeline.<br><span style='color:#64748b;'>Supported: <code>GSE113230</code> (GEO Series) · <code>PRJNA808398</code> (SRA BioProject) · <code>SRP156355</code> (SRA Study)</span>">
-        輸入 GEO 或 SRA 編號，系統自動下載 metadata、分配 tumor/normal 標籤，並執行完整 pipeline。<br>
-        <span style="color:#64748b;">支援格式：
-          <code>GSE113230</code>（GEO Series）・
-          <code>PRJNA808398</code>（SRA BioProject）・
-          <code>SRP156355</code>（SRA Study）
-        </span>
-      </p>
-      <div class="demo-btn" onclick="fillDemo()">
-        🎓 <span data-en="Try a demo dataset (GSE97239 — bladder cancer, 3 paired tumor/normal, 140 significant DE circRNAs; this dataset has already been processed on the server, so a demo run typically finishes in minutes)">試用範例資料集（GSE97239，膀胱癌，3 對配對 tumor/normal，140 個顯著 DE circRNA；此資料集已在 server 上跑過，示範送出通常幾分鐘內就會完成）</span>
-      </div>
+        >Enter a GEO or SRA accession. The system will automatically download metadata, assign tumor/normal labels, and run the full pipeline.<br><span style='color:#64748b;'>Supported: <code>GSE113230</code> (GEO Series) · <code>PRJNA808398</code> (SRA BioProject) · <code>SRP156355</code> (SRA Study)</span></p>
+      {% if demo_job %}
+      <a class="demo-btn" href="/report/{{ demo_job }}" target="_blank" rel="noopener" style="text-decoration:none">
+        🎓 <span>See an example report (GSE97239 — bladder cancer, 3 paired tumor/normal, 140 significant DE circRNAs)</span>
+      </a>
+      {% endif %}
       <form method="POST" action="/run_gse" style="margin:0">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="geo-row">
@@ -777,24 +684,17 @@
                  min="1" max="96" style="width:70px;padding:10px 8px;border:1px solid var(--border);
                  border-radius:8px;font-size:14px;text-align:center;" title="CPU cores">
           <span style="font-size:12px;color:var(--muted)">cores</span>
-          <button type="submit" class="btn btn-geo" data-en="🚀 Launch">
-            🚀 加入佇列
-          </button>
+          <button type="submit" class="btn btn-geo">🚀 Launch</button>
           <a href="/queue" class="btn" style="background:#f1f5f9;color:#1e293b;font-size:13px;
              text-decoration:none;padding:10px 16px;border-radius:8px;white-space:nowrap;"
-             data-en="📋 View Queue">
-            📋 查看佇列
-          </a>
+            >📋 View Queue</a>
         </div>
       </form>
     </div>
 
     <!-- Panel B: Manual SRR -->
     <div class="launch-panel" id="panel-manual">
-      <p id="panel-manual-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-        手動輸入 SRR ID 並指定 condition，或上傳現有的 <code>library_info.csv</code>。
-        適合從大型資料集中選取特定樣本進行分析。
-      </p>
+      <p id="panel-manual-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px;">Enter SRR IDs and specify conditions, or upload an existing <code>library_info.csv</code>. Suitable for selecting specific samples from large datasets.</p>
 
       <form method="POST" action="/run_manual" enctype="multipart/form-data" style="margin:0">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -802,32 +702,30 @@
         <!-- Meta: project ID, condition labels, cores -->
         <div class="manual-meta">
           <label>Project ID
-            <input type="text" name="project_id" placeholder="例：GSE133998" data-ph-en="e.g. GSE133998" value="" style="width:140px;" required>
+            <input type="text" name="project_id" placeholder="e.g. GSE133998" value="" style="width:140px;" required>
           </label>
           <label>Case label
             <input type="text" name="tumor_label"
                    value="{{ config.get('de', {}).get('tumor_label', 'tumor') }}"
                    id="tumor-label-input" style="width:120px;"
-                   title="實驗組 label（由 GEO metadata 自動偵測，可手動修改）">
+                   title="Case group label (auto-detected from GEO metadata; editable)">
           </label>
           <label>Control label
             <input type="text" name="normal_label"
                    value="{{ config.get('de', {}).get('normal_label', 'normal') }}"
                    id="normal-label-input" style="width:120px;"
-                   title="對照組 label（由 GEO metadata 自動偵測，可手動修改）">
+                   title="Control group label (auto-detected from GEO metadata; editable)">
           </label>
-          <label style="flex:1 1 100%;"><span data-en="Dataset description">資料集描述</span> <span style="font-size:11px;color:#999" data-en="(auto-filled from GEO, editable)">（GEO 自動填入，可編輯）</span>
+          <label style="flex:1 1 100%;"><span>Dataset description</span> <span style="font-size:11px;color:#999">(auto-filled from GEO, editable)</span>
             <input type="text" name="study_title"
                    value="{{ config.get('study_title', '') }}"
                    id="study-title-input"
-                   placeholder="例：ESCC tumor vs. normal, 6 pairs" data-ph-en="e.g. ESCC tumor vs. normal, 6 pairs"
+                   placeholder="e.g. ESCC tumor vs. normal, 6 pairs"
                    style="width:100%;max-width:600px;margin-top:4px;"
-                   title="顯示於報告 Samples 區塊頂部">
+                   title="Shown at the top of the report's Samples section">
           </label>
           <span id="label-detect-badge" style="font-size:11px;color:#16a34a;display:none;align-items:center;gap:4px;"
-                data-en="✓ Auto-detected">
-            ✓ 自動偵測
-          </span>
+               >✓ Auto-detected</span>
           <label>CPU cores
             <input type="number" name="cores" value="{{ config.get('threads', 8) }}" min="1" max="96" style="width:70px;text-align:center;">
           </label>
@@ -835,17 +733,17 @@
         <!-- Notification email -->
         <div style="margin-bottom:14px;">
           <label style="font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-weight:600;min-width:100px;" data-en="Notify Email">通知 Email</span>
+            <span style="font-weight:600;min-width:100px;">Notify Email</span>
             <input type="email" name="notify_email"
-                   placeholder="（選填）分析完成後寄送通知" data-ph-en="(Optional) Notify when analysis completes"
+                   placeholder="(Optional) Notify when analysis completes"
                    value="{{ config.get('notify', {}).get('email_to', '') }}"
                    style="flex:1;min-width:220px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
-            <span style="font-size:12px;color:var(--success);" data-en="✓ Gmail configured">✓ Gmail 已設定</span>
+            <span style="font-size:12px;color:var(--success);">✓ Gmail configured</span>
           </label>
         </div>
 
         <!-- Option 1: manual table -->
-        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;" data-en="Option 1: Enter SRR IDs manually">方式一：逐筆輸入 SRR</div>
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;">Option 1: Enter SRR IDs manually</div>
         <table class="srr-table" id="srr-table">
           <thead>
             <tr><th>#</th><th>SRR ID</th><th>Condition</th><th></th></tr>
@@ -862,30 +760,26 @@
             </tr>
           </tbody>
         </table>
-        <button type="button" class="btn-add-row" onclick="addRow()" data-en="+ Add sample">+ 新增樣本</button>
+        <button type="button" class="btn-add-row" onclick="addRow()">+ Add sample</button>
 
-        <div class="or-divider" data-en="or">或</div>
+        <div class="or-divider">or</div>
 
         <!-- Option 2: CSV upload -->
         <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;"
-             data-en="Option 2: Upload CSV (columns: srr_id, condition)">
-          方式二：上傳 CSV（欄位：srr_id, condition）
-        </div>
+            >Option 2: Upload CSV (columns: srr_id, condition)</div>
         <div class="upload-area" onclick="document.getElementById('csv-upload').click()"
              ondragover="this.classList.add('dragover');event.preventDefault()"
              ondragleave="this.classList.remove('dragover')"
              ondrop="handleDrop(event,this)">
-          <div id="upload-label" data-en="📂 Click or drag to upload CSV file">📂 點擊或拖拽上傳 CSV 檔案</div>
+          <div id="upload-label">📂 Click or drag to upload CSV file</div>
           <input type="file" id="csv-upload" name="csv_file" accept=".csv,.tsv,.txt"
                  onchange="showFileName(this)">
         </div>
-        <div class="upload-label" data-en="CSV format: &lt;code&gt;srr_id,condition&lt;/code&gt; (first row is header)">CSV 格式範例：<code>srr_id,condition</code>（第一行為 header）</div>
+        <div class="upload-label">CSV format: <code>srr_id,condition</code> (first row is header)</div>
 
         <!-- GSE113230 example table -->
         <div style="margin-top:10px;font-size:11px;color:var(--muted);"
-             data-en="Example (GSE113230, TNBC 3 tumor / 3 normal):">
-          範例（GSE113230，三陰性乳癌 3 tumor / 3 normal）：
-        </div>
+            >Example (GSE113230, TNBC 3 tumor / 3 normal):</div>
         <table style="margin-top:4px;font-size:11px;border-collapse:collapse;width:100%;max-width:340px;">
           <thead>
             <tr style="background:var(--surface);color:var(--muted);font-weight:600;">
@@ -904,14 +798,10 @@
         </table>
 
         <div style="margin-top:16px;display:flex;gap:8px;align-items:center;">
-          <button type="submit" class="btn btn-geo" data-en="🚀 Queue Analysis">
-            🚀 加入佇列
-          </button>
+          <button type="submit" class="btn btn-geo">🚀 Queue Analysis</button>
           <a href="/queue" class="btn" style="background:#f1f5f9;color:#1e293b;font-size:13px;
              text-decoration:none;padding:10px 16px;border-radius:8px;white-space:nowrap;"
-             data-en="📋 View Queue">
-            📋 查看佇列
-          </a>
+            >📋 View Queue</a>
         </div>
 
       </form>
@@ -919,10 +809,7 @@
 
     <!-- Panel C: Local FASTQ -->
     <div class="launch-panel" id="panel-local">
-      <p id="panel-local-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px;">
-        指定 Server 上已存放 FASTQ 的目錄，系統自動偵測配對檔案並建立 symlink 後執行 pipeline。
-        支援格式：<code>*_1.fastq.gz / *_2.fastq.gz</code>、<code>*_R1.fastq.gz / *_R2.fastq.gz</code> 等。
-      </p>
+      <p id="panel-local-desc" style="font-size:13px;color:var(--muted);margin-bottom:14px;">Specify a FASTQ directory on the server. The system auto-detects paired files, creates symlinks, and runs the pipeline. Supported formats: <code>*_1.fastq.gz / *_2.fastq.gz</code>, <code>*_R1.fastq.gz / *_R2.fastq.gz</code>, etc.</p>
 
       <!-- Meta row -->
       <div class="manual-meta" style="margin-bottom:14px;">
@@ -947,7 +834,7 @@
                style="flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:monospace;">
         <button type="button" id="scan-btn" onclick="scanFastq()"
                 style="padding:9px 18px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">
-          <span id="scan-btn-label" data-en="🔍 Scan">🔍 掃描</span>
+          <span id="scan-btn-label">🔍 Scan</span>
         </button>
       </div>
       <div id="scan-status" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
@@ -955,14 +842,14 @@
       <!-- Detected samples table -->
       <div id="local-samples-section" style="display:none;">
         <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;"
-             data-en="Detected samples (you may edit Sample ID and Condition)">偵測到的樣本（可修改 Sample ID 與 Condition）</div>
+            >Detected samples (you may edit Sample ID and Condition)</div>
         <table class="srr-table">
           <thead>
             <tr>
               <th>#</th>
               <th>Sample ID</th>
-              <th data-en="R1 File">R1 檔案</th>
-              <th data-en="R2 File">R2 檔案</th>
+              <th>R1 File</th>
+              <th>R2 File</th>
               <th>Condition</th>
             </tr>
           </thead>
@@ -972,9 +859,9 @@
         <!-- Notification email -->
         <div style="margin:14px 0 0;">
           <label style="font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-weight:600;min-width:100px;" data-en="Notify Email">通知 Email</span>
+            <span style="font-weight:600;min-width:100px;">Notify Email</span>
             <input type="email" id="local-notify-email"
-                   placeholder="（選填）分析完成後寄送通知" data-ph-en="(Optional) Notify when analysis completes"
+                   placeholder="(Optional) Notify when analysis completes"
                    style="flex:1;min-width:220px;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;">
           </label>
         </div>
@@ -987,9 +874,7 @@
           <input type="hidden" id="lf-normal-label" name="normal_label">
           <input type="hidden" id="lf-cores"        name="cores">
           <input type="hidden" id="lf-notify-email" name="notify_email">
-          <button type="button" onclick="submitLocal()" class="btn btn-geo" data-en="🚀 Queue Analysis">
-            🚀 加入佇列
-          </button>
+          <button type="button" onclick="submitLocal()" class="btn btn-geo">🚀 Queue Analysis</button>
         </form>
       </div>
     </div><!-- /panel-local -->
@@ -1002,7 +887,7 @@
     <!-- ── Step 1: circRNA Detection Tools ── -->
     <div class="section">
       <div class="section-title">Step 1</div>
-      <h2 data-en="circRNA Detection Tools">circRNA 偵測工具</h2>
+      <h2>circRNA Detection Tools</h2>
 
       <div class="tool-grid">
 
@@ -1013,10 +898,7 @@
                  {% if 'ciriquant' in selected_tools %}checked{% endif %}>
           <div class="tool-name">CIRIquant</div>
           <div class="tool-algo">HISAT2 + BWA-MEM</div>
-          <div class="tool-desc" data-en="Aligns BSJ reads with BWA-MEM, quantifies expression with HISAT2; outputs BSJ counts and GTF per circRNA.">
-            以 BWA 比對 BSJ reads，HISAT2 quantify expression；
-            提供每個 circRNA 的 BSJ count 與 GTF 輸出。
-          </div>
+          <div class="tool-desc">Aligns BSJ reads with BWA-MEM, quantifies expression with HISAT2; outputs BSJ counts and GTF per circRNA.</div>
           <span class="tool-tag tag-blue">GTF output</span>
         </label>
 
@@ -1027,10 +909,7 @@
                  {% if 'dcc' in selected_tools %}checked{% endif %}>
           <div class="tool-name">DCC</div>
           <div class="tool-algo">STAR chimeric junctions</div>
-          <div class="tool-desc" data-en="Detects back-splice junctions via STAR chimeric reads; requires separate mate1, mate2, and paired-end alignments.">
-            利用 STAR 的 chimeric junction 偵測 back-splice；
-            需各別比對 mate1、mate2 及 paired-end reads。
-          </div>
+          <div class="tool-desc">Detects back-splice junctions via STAR chimeric reads; requires separate mate1, mate2, and paired-end alignments.</div>
           <span class="tool-tag tag-green">CircCoordinates</span>
         </label>
 
@@ -1040,69 +919,66 @@
       <div id="consensus-badge">
         <span class="badge-icon">🔀</span>
         <span>
-          <strong data-en="Dual-tool consensus mode">雙工具共識模式</strong><span data-en=": Both tools run in parallel; high-confidence circRNAs are selected by consensus filter.">：兩個工具同時執行，取交集（consensus filter）後輸出高可信度 circRNA。</span>
+          <strong>Dual-tool consensus mode</strong><span>: Both tools run in parallel; high-confidence circRNAs are selected by consensus filter.</span>
         </span>
       </div>
 
       <!-- min_tools (shown when both selected) -->
       <div id="min-tools-row">
-        <label for="min_tools" data-en="Minimum tools required:">最少需要幾個工具支持：</label>
+        <label for="min_tools">Minimum tools required:</label>
         <input type="number" name="min_tools" id="min_tools"
                value="{{ defaults.get('consensus', {}).get('min_tools', 2) }}" min="1" max="2">
-        <button type="button" class="param-reset" title="還原本研究值" onclick="document.getElementById('min_tools').value='2'">↺</button>
-        <span class="param-study-inline" data-en="paper: 2">本研究：2</span>
+        <button type="button" class="param-reset" title="Reset to study value" onclick="document.getElementById('min_tools').value='2'">↺</button>
+        <span class="param-study-inline">paper: 2</span>
         <span style="font-size:12px; color:var(--muted)"
-              data-en="(2 = both tools required, 1 = either tool suffices)">（2 = 兩工具都支持才算，1 = 任一工具即可）</span>
+             >(2 = both tools required, 1 = either tool suffices)</span>
       </div>
     </div>
 
     <!-- ── Step 2: DE Method ── -->
     <div class="section">
       <div class="section-title">Step 2</div>
-      <h2 data-en="Differential Expression Methods">差異表現分析方法</h2>
+      <h2>Differential Expression Methods</h2>
 
       <!-- Always-run notice -->
       <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;
                   background:#f0fdf4;border:1px solid #86efac;border-radius:8px;margin-bottom:16px">
         <span style="font-size:18px">✅</span>
         <div style="font-size:13px;color:#166534">
-          <strong data-en="All 3 methods run automatically">三種方法全部執行</strong><span data-en=" (edgeR + FSJ offset, DESeq2, limma-voom)">（edgeR + FSJ offset、DESeq2、limma-voom）</span><br>
-          <span style="font-size:12px;color:#15803d" data-en="Results exported as separate TSVs; switch methods instantly in the report.">
-            結果分別輸出為獨立 TSV，報告內可即時切換比較。
-          </span>
+          <strong>All 3 methods run automatically</strong><span> (edgeR + FSJ offset, DESeq2, limma-voom)</span><br>
+          <span style="font-size:12px;color:#15803d">Results exported as separate TSVs; switch methods instantly in the report.</span>
         </div>
       </div>
 
       <!-- Biomarker filter (cross-method + effect-size stability) -->
       <div style="font-size:13px;color:#555;margin:6px 0 10px;font-weight:600">
-        <span data-en="Biomarker filter">生物標記篩選</span>
+        <span>Biomarker filter</span>
       </div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:12px">
-        <label><span data-en="Cross-method requirement">跨方法要求</span>
+        <label><span>Cross-method requirement</span>
           <select name="cross_method_min" data-param="cross_method_min" data-kind="val">
-            <option value="3" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 3 %}selected{% endif %}>三方法皆顯著（預設）</option>
-            <option value="2" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 2 %}selected{% endif %}>至少兩方法</option>
-            <option value="1" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 1 %}selected{% endif %}>僅主方法</option>
+            <option value="3" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 3 %}selected{% endif %}>Significant in all three methods (default)</option>
+            <option value="2" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 2 %}selected{% endif %}>At least two methods</option>
+            <option value="1" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 1 %}selected{% endif %}>Primary method only</option>
           </select>
-          <button type="button" class="param-reset" title="還原本研究值" data-study="3" onclick="resetParam(this)">↺</button>
-          <span class="param-study-inline" data-en="paper: 3">本研究：3</span>
+          <button type="button" class="param-reset" title="Reset to study value" data-study="3" onclick="resetParam(this)">↺</button>
+          <span class="param-study-inline">paper: 3</span>
         </label>
-        <label><span data-en="Stability threshold (min ratio)">效應量穩定門檻（最小留一比值）</span>
+        <label><span>Stability threshold (min ratio)</span>
           <input type="number" name="stability_min_ratio" data-param="stability_min_ratio" data-kind="val" step="0.05" min="0.05" max="1"
                  value="{{ defaults.get('de', {}).get('biomarker', {}).get('stability_min_ratio', 0.5) }}"
                  style="width:70px">
-          <button type="button" class="param-reset" title="還原本研究值" data-study="0.5" onclick="resetParam(this)">↺</button>
-          <span class="param-study-inline" data-en="paper: 0.5">本研究：0.5</span>
+          <button type="button" class="param-reset" title="Reset to study value" data-study="0.5" onclick="resetParam(this)">↺</button>
+          <span class="param-study-inline">paper: 0.5</span>
         </label>
-        <span style="font-size:12px;color:#888" data-en="A candidate is unstable if any leave-one-sample-out run flips the sign of log2FC or falls below this fraction of the full-data |log2FC|.">
-          留一後符號翻轉或 |log2FC| 低於此比例者判為不穩定。</span>
+        <span style="font-size:12px;color:#888">A candidate is unstable if any leave-one-sample-out run flips the sign of log2FC or falls below this fraction of the full-data |log2FC|.</span>
       </div>
 
       <!-- Primary display method selector -->
       <div style="font-size:13px;color:#555;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span data-en="Primary display method in report">報告預設顯示方法（主方法）</span>
-        <button type="button" class="param-reset" title="還原本研究值" onclick="resetMethod()">↺</button>
-        <span class="param-study-inline" data-en="paper: edgeR + FSJ">本研究：edgeR + FSJ</span>
+        <span>Primary display method in report</span>
+        <button type="button" class="param-reset" title="Reset to study value" onclick="resetMethod()">↺</button>
+        <span class="param-study-inline">paper: edgeR + FSJ</span>
       </div>
       <div class="method-grid">
 
@@ -1110,10 +986,8 @@
                onclick="selectMethod('edgeR_ciriquant')">
           <input type="radio" name="de_method" value="edgeR_ciriquant"
                  {% if de_method == 'edgeR_ciriquant' %}checked{% endif %}>
-          <div class="method-name">edgeR + FSJ offset <span class="rec-badge" data-en="Recommended">推薦</span></div>
-          <div class="method-desc" data-en="Tests BSJ/FSJ ratio shift; classifies Type I/II; most biologically meaningful for circRNA.">
-            BSJ/FSJ 比值測試；輸出 Type I / II 分類；最具 circRNA 生物意義。
-          </div>
+          <div class="method-name">edgeR + FSJ offset <span class="rec-badge">Recommended</span></div>
+          <div class="method-desc">Tests BSJ/FSJ ratio shift; classifies Type I/II; most biologically meaningful for circRNA.</div>
         </label>
 
         <label class="method-card {% if de_method == 'deseq2' %}selected{% endif %}"
@@ -1121,7 +995,7 @@
           <input type="radio" name="de_method" value="deseq2"
                  {% if de_method == 'deseq2' %}checked{% endif %}>
           <div class="method-name">DESeq2</div>
-          <div class="method-desc" data-en="Most conservative; best for larger sample sizes (n ≥ 5) or as a strict reference.">最保守；適合樣本數較多（n ≥ 5）或作為嚴格基準。</div>
+          <div class="method-desc">Most conservative; best for larger sample sizes (n ≥ 5) or as a strict reference.</div>
         </label>
 
         <label class="method-card {% if de_method == 'limma' %}selected{% endif %}"
@@ -1129,415 +1003,413 @@
           <input type="radio" name="de_method" value="limma"
                  {% if de_method == 'limma' %}checked{% endif %}>
           <div class="method-name">limma-voom</div>
-          <div class="method-desc" data-en="Most stable for small samples (n = 3); highest recall; good for exploratory analysis.">小樣本（n = 3）最穩定；recall 最高；適合探索性分析。</div>
+          <div class="method-desc">Most stable for small samples (n = 3); highest recall; good for exploratory analysis.</div>
         </label>
 
       </div>
 
       <div style="margin-top:12px; padding:10px 14px; background:#fefce8; border:1px solid #fde047;
                   border-radius:8px; font-size:12px; color:#713f12;">
-        <span data-en="⚠️ <strong>edgeR + FSJ offset</strong> requires FSJ fields in the CIRIquant GTF (CIRIquant ≥ 1.1). If using DCC-only mode, switch the primary method to DESeq2 or limma (all 3 methods still run).">⚠️ <strong>edgeR + FSJ offset</strong> 需要 CIRIquant GTF 中有 FSJ 欄位（CIRIquant ≥ 1.1）。
-        若使用 DCC-only 模式，建議改以 DESeq2 或 limma 作為主方法（三方法仍全數執行）。</span>
+        <span>⚠️ <strong>edgeR + FSJ offset</strong> requires FSJ fields in the CIRIquant GTF (CIRIquant ≥ 1.1). If using DCC-only mode, switch the primary method to DESeq2 or limma (all 3 methods still run).</span>
       </div>
     </div>
 
     <!-- ── Step 3: Advanced params ── -->
     {% set cmp = defaults.get('de', {}).get('biomarker', {}).get('components', {}) %}
     <div class="section">
-      <div class="section-title" data-en="Step 3 (Optional)">Step 3（可選）</div>
-      <h2 data-en="Analysis Parameters">分析參數</h2>
-      <p class="param-intro" data-en="Common parameters are shown below; every value defaults to the one used in the paper. Changes apply to the next analysis you launch (GEO / Manual / Local) and can be saved as the project default.">
-         下方顯示本研究使用值。只有你改動的欄位會套用到接著送出的分析（GEO／Manual／Local）；沒改動的欄位，新專案採用本研究值、既有專案沿用自己的快照設定。</p>
+      <div class="section-title">Step 3 (Optional)</div>
+      <h2>Analysis Parameters</h2>
+      <p class="param-intro">The values below are the ones used in the paper. Only the fields you change are applied to the analysis you launch next (GEO / Manual / Local); for fields you leave unchanged, a new project uses the paper values and an existing project keeps its own saved settings.</p>
 
       <div class="param-grid">
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="CIRIquant anchor length">CIRIquant anchor 長度</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+              <label>CIRIquant anchor length</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="5" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="anchor" data-param="anchor" data-kind="val" min="1"
                    value="{{ defaults.get('tools', {}).get('ciriquant', {}).get('anchor', 5) }}">
-            <div class="param-study" data-en="paper: 5">本研究：5</div>
-            <div class="param-hint" data-en="Anchor length for BSJ reads (-a)">BSJ reads 的 anchor 長度（-a）</div>
+            <div class="param-study">paper: 5</div>
+            <div class="param-hint">Anchor length for BSJ reads (-a)</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="DCC min junction count">DCC 最低 junction count</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+              <label>DCC min junction count</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="2" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="dcc_count_threshold" data-param="dcc_count_threshold" data-kind="val" min="1"
                    value="{{ defaults.get('tools', {}).get('dcc', {}).get('count_threshold', 2) }}">
-            <div class="param-study" data-en="paper: 2">本研究：2</div>
-            <div class="param-hint" data-en="DCC -Nr first value">DCC -Nr 第一參數</div>
+            <div class="param-study">paper: 2</div>
+            <div class="param-hint">DCC -Nr first value</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="Significance column">顯著性判定欄位</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="pvalue" onclick="resetParam(this)">↺</button>
+              <label>Significance column</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="pvalue" onclick="resetParam(this)">↺</button>
             </div>
             <select name="de_sig_by" data-param="de_sig_by" data-kind="val">
-                <option value="auto" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'auto' %}selected{% endif %} data-en="auto">auto（自動）</option>
-                <option value="pvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'pvalue' %}selected{% endif %} data-en="pvalue (nominal)">pvalue（名目）</option>
-                <option value="padj" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'padj' %}selected{% endif %} data-en="padj">padj</option>
-                <option value="qvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'qvalue' %}selected{% endif %} data-en="qvalue">qvalue</option>
+                <option value="auto" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'auto' %}selected{% endif %}>auto</option>
+                <option value="pvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'pvalue' %}selected{% endif %}>pvalue (nominal)</option>
+                <option value="padj" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'padj' %}selected{% endif %}>padj</option>
+                <option value="qvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'qvalue' %}selected{% endif %}>qvalue</option>
             </select>
-            <div class="param-study" data-en="paper: pvalue">本研究：pvalue</div>
-            <div class="param-hint" data-en="Which column decides significance">以哪個欄位判定顯著</div>
+            <div class="param-study">paper: pvalue</div>
+            <div class="param-hint">Which column decides significance</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="FDR / p threshold">FDR / p 閾值</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.05" onclick="resetParam(this)">↺</button>
+              <label>FDR / p threshold</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.05" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="fdr" data-param="fdr" data-kind="val" step="0.01" min="0" max="1"
                    value="{{ defaults.get('de', {}).get('fdr_cutoff', 0.05) }}">
-            <div class="param-study" data-en="paper: 0.05">本研究：0.05</div>
-            <div class="param-hint" data-en="DE significance cutoff (nominal P here)">差異表現顯著性上限（本研究為名目 P）</div>
+            <div class="param-study">paper: 0.05</div>
+            <div class="param-hint">DE significance cutoff (nominal P here)</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="log2FC threshold">log₂FC 閾值</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="1.0" onclick="resetParam(this)">↺</button>
+              <label>log2FC threshold</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="1.0" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="log2fc" data-param="log2fc" data-kind="val" step="0.1" min="0"
                    value="{{ defaults.get('de', {}).get('log2fc_cutoff', 1.0) }}">
-            <div class="param-study" data-en="paper: 1.0">本研究：1.0</div>
-            <div class="param-hint" data-en="Minimum |log2FC|">最小 |log₂FC|</div>
+            <div class="param-study">paper: 1.0</div>
+            <div class="param-hint">Minimum |log2FC|</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="Coordinate tolerance (bp)">座標容忍度 (bp)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="10" onclick="resetParam(this)">↺</button>
+              <label>Coordinate tolerance (bp)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="10" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="slop" data-param="slop" data-kind="val" min="0"
                    value="{{ defaults.get('consensus', {}).get('slop', 10) }}">
-            <div class="param-study" data-en="paper: 10">本研究：10</div>
-            <div class="param-hint" data-en="Coordinate tolerance between tools">兩工具座標差距容忍值</div>
+            <div class="param-study">paper: 10</div>
+            <div class="param-hint">Coordinate tolerance between tools</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="max BSJ/FSJ ratio">max BSJ/FSJ ratio</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="1.0" onclick="resetParam(this)">↺</button>
+              <label>max BSJ/FSJ ratio</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="1.0" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="max_junction_ratio" data-param="max_junction_ratio" data-kind="val" step="0.1" min="0"
                    value="{{ defaults.get('consensus', {}).get('max_junction_ratio', 1.0) }}">
-            <div class="param-study" data-en="paper: 1.0">本研究：1.0</div>
-            <div class="param-hint" data-en="Pseudo-circ QC: max BSJ/FSJ ratio">Pseudo-circ QC：BSJ/FSJ 上限</div>
+            <div class="param-study">paper: 1.0</div>
+            <div class="param-hint">Pseudo-circ QC: max BSJ/FSJ ratio</div>
           </div>
       </div>
 
       <div class="param-controls">
         <div class="advanced-toggle" onclick="toggleShowAll()">
-          <span id="showall-arrow">▶</span> <span data-en="Show all parameters">顯示全部參數</span>
+          <span id="showall-arrow">▶</span> <span>Show all parameters</span>
         </div>
-        <button type="button" class="reset-all-btn" onclick="resetAllParams()" data-en="↺ Reset all to paper values">↺ 全部還原本研究值</button>
+        <button type="button" class="reset-all-btn" onclick="resetAllParams()">↺ Reset all to paper values</button>
       </div>
 
       <div class="advanced-body" id="showall-body">
-        <h3 class="param-group-head" data-en="Consensus filter">共識過濾（consensus）</h3>
+        <h3 class="param-group-head">Consensus filter</h3>
         <div class="param-grid">
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="min BSJ reads">min BSJ reads</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+              <label>min BSJ reads</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="2" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="min_bsj" data-param="min_bsj" data-kind="val" min="1"
                    value="{{ defaults.get('consensus', {}).get('min_bsj_reads', 2) }}">
-            <div class="param-study" data-en="paper: 2">本研究：2</div>
-            <div class="param-hint" data-en="Minimum supporting reads per tool">每個工具最低支持 read 數</div>
+            <div class="param-study">paper: 2</div>
+            <div class="param-hint">Minimum supporting reads per tool</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="QC BSJ threshold">QC BSJ 門檻</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+              <label>QC BSJ threshold</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="5" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="qc_bsj_threshold" data-param="qc_bsj_threshold" data-kind="val" min="0"
                    value="{{ defaults.get('consensus', {}).get('qc_bsj_threshold', 5) }}">
-            <div class="param-study" data-en="paper: 5">本研究：5</div>
-            <div class="param-hint" data-en="Ratio QC applies below this BSJ count">BSJ 低於此值時才套用比值 QC</div>
+            <div class="param-study">paper: 5</div>
+            <div class="param-hint">Ratio QC applies below this BSJ count</div>
           </div>
           <div class="param-group param-bool">
             <div class="param-row-head">
-              <label data-en="adaptive fallback">adaptive fallback</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+              <label>adaptive fallback</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="true" onclick="resetParam(this)">↺</button>
             </div>
-            <label class="switch-lite"><input type="checkbox" name="adaptive" data-param="adaptive" data-kind="bool" {% if defaults.get('consensus', {}).get('adaptive', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
-            <div class="param-study" data-en="paper: on">本研究：開</div>
-            <div class="param-hint" data-en="Fall back to one tool when counts are very unbalanced">偵測數嚴重不平衡時退回單工具</div>
+            <label class="switch-lite"><input type="checkbox" name="adaptive" data-param="adaptive" data-kind="bool" {% if defaults.get('consensus', {}).get('adaptive', True) %}checked{% endif %}> <span>enable</span></label>
+            <div class="param-study">paper: on</div>
+            <div class="param-hint">Fall back to one tool when counts are very unbalanced</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="adaptive ratio">adaptive ratio</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+              <label>adaptive ratio</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.1" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="adaptive_ratio" data-param="adaptive_ratio" data-kind="val" step="0.05" min="0" max="1"
                    value="{{ defaults.get('consensus', {}).get('adaptive_ratio', 0.1) }}">
-            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
-            <div class="param-hint" data-en="min/max ratio that triggers adaptive">觸發 adaptive 的 min/max 比值</div>
+            <div class="param-study">paper: 0.1</div>
+            <div class="param-hint">min/max ratio that triggers adaptive</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="min confidence">min confidence</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.0" onclick="resetParam(this)">↺</button>
+              <label>min confidence</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.0" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="min_confidence" data-param="min_confidence" data-kind="val" step="0.05" min="0"
                    value="{{ defaults.get('consensus', {}).get('min_confidence', 0.0) }}">
-            <div class="param-study" data-en="paper: 0.0">本研究：0.0</div>
-            <div class="param-hint" data-en="Minimum confidence after voting">投票後最低 confidence</div>
+            <div class="param-study">paper: 0.0</div>
+            <div class="param-hint">Minimum confidence after voting</div>
           </div>
         </div>
         <h3 class="param-group-head">CIRIquant</h3>
         <div class="param-grid">
           <div class="param-group param-bool">
             <div class="param-row-head">
-              <label data-en="--no-gene (skip gene abundance)">--no-gene（略過 gene abundance）</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="false" onclick="resetParam(this)">↺</button>
+              <label>--no-gene (skip gene abundance)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="false" onclick="resetParam(this)">↺</button>
             </div>
-            <label class="switch-lite"><input type="checkbox" name="no_gene" data-param="no_gene" data-kind="bool" {% if defaults.get('tools', {}).get('ciriquant', {}).get('no_gene', False) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
-            <div class="param-study" data-en="paper: off">本研究：關</div>
-            <div class="param-hint" data-en="CIRIquant skips gene abundance">CIRIquant 略過基因表現量化</div>
+            <label class="switch-lite"><input type="checkbox" name="no_gene" data-param="no_gene" data-kind="bool" {% if defaults.get('tools', {}).get('ciriquant', {}).get('no_gene', False) %}checked{% endif %}> <span>enable</span></label>
+            <div class="param-study">paper: off</div>
+            <div class="param-hint">CIRIquant skips gene abundance</div>
           </div>
         </div>
         <h3 class="param-group-head">DCC</h3>
         <div class="param-grid">
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="replicate threshold">replicate threshold</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="1" onclick="resetParam(this)">↺</button>
+              <label>replicate threshold</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="1" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="dcc_replicate_threshold" data-param="dcc_replicate_threshold" data-kind="val" min="1"
                    value="{{ defaults.get('tools', {}).get('dcc', {}).get('replicate_threshold', 1) }}">
-            <div class="param-study" data-en="paper: 1">本研究：1</div>
-            <div class="param-hint" data-en="DCC -Nr second value">DCC -Nr 第二參數</div>
+            <div class="param-study">paper: 1</div>
+            <div class="param-hint">DCC -Nr second value</div>
           </div>
           <div class="param-group param-bool">
             <div class="param-row-head">
-              <label data-en="recommended filter (-F)">推薦過濾 (-F)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+              <label>recommended filter (-F)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="true" onclick="resetParam(this)">↺</button>
             </div>
-            <label class="switch-lite"><input type="checkbox" name="dcc_filter_recommended" data-param="dcc_filter_recommended" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_recommended', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
-            <div class="param-study" data-en="paper: on">本研究：開</div>
-            <div class="param-hint" data-en="DCC recommended filtering">DCC 推薦過濾</div>
+            <label class="switch-lite"><input type="checkbox" name="dcc_filter_recommended" data-param="dcc_filter_recommended" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_recommended', True) %}checked{% endif %}> <span>enable</span></label>
+            <div class="param-study">paper: on</div>
+            <div class="param-hint">DCC recommended filtering</div>
           </div>
           <div class="param-group param-bool">
             <div class="param-row-head">
-              <label data-en="exclude mito (-M)">排除粒線體 (-M)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+              <label>exclude mito (-M)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="true" onclick="resetParam(this)">↺</button>
             </div>
-            <label class="switch-lite"><input type="checkbox" name="dcc_filter_mito" data-param="dcc_filter_mito" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_mito', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
-            <div class="param-study" data-en="paper: on">本研究：開</div>
-            <div class="param-hint" data-en="Exclude mitochondrial circRNAs">排除粒線體 circRNA</div>
+            <label class="switch-lite"><input type="checkbox" name="dcc_filter_mito" data-param="dcc_filter_mito" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_mito', True) %}checked{% endif %}> <span>enable</span></label>
+            <div class="param-study">paper: on</div>
+            <div class="param-hint">Exclude mitochondrial circRNAs</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="end tolerance (-E, bp)">end tolerance (-E, bp)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+              <label>end tolerance (-E, bp)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="5" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="dcc_end_tol" data-param="dcc_end_tol" data-kind="val" min="0" max="9"
                    value="{{ defaults.get('tools', {}).get('dcc', {}).get('end_tol', 5) }}">
-            <div class="param-study" data-en="paper: 5">本研究：5</div>
-            <div class="param-hint" data-en="DCC end tolerance">DCC 末端容忍度</div>
+            <div class="param-study">paper: 5</div>
+            <div class="param-hint">DCC end tolerance</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="min length (-n)">min length (-n)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="30" onclick="resetParam(this)">↺</button>
+              <label>min length (-n)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="30" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="dcc_min_length" data-param="dcc_min_length" data-kind="val" min="1"
                    value="{{ defaults.get('tools', {}).get('dcc', {}).get('min_length', 30) }}">
-            <div class="param-study" data-en="paper: 30">本研究：30</div>
-            <div class="param-hint" data-en="Minimum circRNA length">最小 circRNA 長度</div>
+            <div class="param-study">paper: 30</div>
+            <div class="param-hint">Minimum circRNA length</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="max length (-m)">max length (-m)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="1000000" onclick="resetParam(this)">↺</button>
+              <label>max length (-m)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="1000000" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="dcc_max_length" data-param="dcc_max_length" data-kind="val" min="1"
                    value="{{ defaults.get('tools', {}).get('dcc', {}).get('max_length', 1000000) }}">
-            <div class="param-study" data-en="paper: 1000000">本研究：1000000</div>
-            <div class="param-hint" data-en="Maximum circRNA length">最大 circRNA 長度</div>
+            <div class="param-study">paper: 1000000</div>
+            <div class="param-hint">Maximum circRNA length</div>
           </div>
         </div>
-        <h3 class="param-group-head" data-en="Differential expression">差異表現（DE）</h3>
+        <h3 class="param-group-head">Differential expression</h3>
         <div class="param-grid">
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="filterByExpr min.count">filterByExpr min.count</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+              <label>filterByExpr min.count</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="5" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="filter_expr_min_count" data-param="filter_expr_min_count" data-kind="val" min="1"
                    value="{{ defaults.get('de', {}).get('filter_expr_min_count', 5) }}">
-            <div class="param-study" data-en="paper: 5">本研究：5</div>
-            <div class="param-hint" data-en="edgeR filterByExpr min.count">edgeR filterByExpr min.count</div>
+            <div class="param-study">paper: 5</div>
+            <div class="param-hint">edgeR filterByExpr min.count</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="filterByExpr min.total.count">filterByExpr min.total.count</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="15" onclick="resetParam(this)">↺</button>
+              <label>filterByExpr min.total.count</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="15" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="filter_expr_min_total_count" data-param="filter_expr_min_total_count" data-kind="val" min="1"
                    value="{{ defaults.get('de', {}).get('filter_expr_min_total_count', 15) }}">
-            <div class="param-study" data-en="paper: 15">本研究：15</div>
-            <div class="param-hint" data-en="edgeR filterByExpr min.total.count">edgeR filterByExpr min.total.count</div>
+            <div class="param-study">paper: 15</div>
+            <div class="param-hint">edgeR filterByExpr min.total.count</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="FSJ concordance |logFC|">FSJ concordance |logFC|</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.0" onclick="resetParam(this)">↺</button>
+              <label>FSJ concordance |logFC|</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.0" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="fsj_concordance_lfc" data-param="fsj_concordance_lfc" data-kind="val" step="0.1" min="0"
                    value="{{ defaults.get('de', {}).get('fsj_concordance_lfc', 0.0) }}">
-            <div class="param-study" data-en="paper: 0.0">本研究：0.0</div>
-            <div class="param-hint" data-en="Min |logFC_fsj| for Type II concordance">Type II concordance 最小 |logFC_fsj|</div>
+            <div class="param-study">paper: 0.0</div>
+            <div class="param-hint">Min |logFC_fsj| for Type II concordance</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="DESeq2 sizeFactor type">DESeq2 sizeFactor type</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="poscounts" onclick="resetParam(this)">↺</button>
+              <label>DESeq2 sizeFactor type</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="poscounts" onclick="resetParam(this)">↺</button>
             </div>
             <select name="deseq2_size_factor_type" data-param="deseq2_size_factor_type" data-kind="val">
-                <option value="poscounts" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'poscounts' %}selected{% endif %} data-en="poscounts">poscounts</option>
-                <option value="ratio" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'ratio' %}selected{% endif %} data-en="ratio">ratio</option>
-                <option value="iterate" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'iterate' %}selected{% endif %} data-en="iterate">iterate</option>
+                <option value="poscounts" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'poscounts' %}selected{% endif %}>poscounts</option>
+                <option value="ratio" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'ratio' %}selected{% endif %}>ratio</option>
+                <option value="iterate" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'iterate' %}selected{% endif %}>iterate</option>
             </select>
-            <div class="param-study" data-en="paper: poscounts">本研究：poscounts</div>
-            <div class="param-hint" data-en="DESeq2 estimateSizeFactors type">DESeq2 estimateSizeFactors type</div>
+            <div class="param-study">paper: poscounts</div>
+            <div class="param-hint">DESeq2 estimateSizeFactors type</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="Paired design">配對設計</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="auto" onclick="resetParam(this)">↺</button>
+              <label>Paired design</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="auto" onclick="resetParam(this)">↺</button>
             </div>
             <select name="paired_design_override" data-param="paired_design_override" data-kind="val">
-                <option value="auto" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'auto' %}selected{% endif %} data-en="auto (detect patient_id)">auto（偵測 patient_id）</option>
-                <option value="force_paired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_paired' %}selected{% endif %} data-en="force paired">強制配對</option>
-                <option value="force_unpaired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_unpaired' %}selected{% endif %} data-en="force unpaired">強制非配對</option>
+                <option value="auto" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'auto' %}selected{% endif %}>auto (detect patient_id)</option>
+                <option value="force_paired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_paired' %}selected{% endif %}>force paired</option>
+                <option value="force_unpaired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_unpaired' %}selected{% endif %}>force unpaired</option>
             </select>
-            <div class="param-study" data-en="paper: auto">本研究：auto</div>
-            <div class="param-hint" data-en="Paired design detection">配對設計偵測</div>
+            <div class="param-study">paper: auto</div>
+            <div class="param-hint">Paired design detection</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="isoform FDR">isoform FDR</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+              <label>isoform FDR</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.1" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="isoform_fdr_cutoff" data-param="isoform_fdr_cutoff" data-kind="val" step="0.05" min="0" max="1"
                    value="{{ defaults.get('de', {}).get('isoform_fdr_cutoff', 0.1) }}">
-            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
-            <div class="param-hint" data-en="Within-gene FDR for isoform switching">isoform switching within-gene FDR</div>
+            <div class="param-study">paper: 0.1</div>
+            <div class="param-hint">Within-gene FDR for isoform switching</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="min |delta IUI|">min |ΔIUI|</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+              <label>min |delta IUI|</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="0.1" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="delta_iui_cutoff" data-param="delta_iui_cutoff" data-kind="val" step="0.05" min="0"
                    value="{{ defaults.get('de', {}).get('delta_iui_cutoff', 0.1) }}">
-            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
-            <div class="param-hint" data-en="Min |delta IUI| for isoform switching">isoform switching 最小 |ΔIUI|</div>
+            <div class="param-study">paper: 0.1</div>
+            <div class="param-hint">Min |delta IUI| for isoform switching</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="interaction top-N">interaction top-N</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="50" onclick="resetParam(this)">↺</button>
+              <label>interaction top-N</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="50" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="interaction_top_n" data-param="interaction_top_n" data-kind="val" min="1"
                    value="{{ defaults.get('de', {}).get('interaction_top_n', 50) }}">
-            <div class="param-study" data-en="paper: 50">本研究：50</div>
-            <div class="param-hint" data-en="Per method, top-N up/down queried for interactions">每方法取 top-N up/down 查交互作用</div>
+            <div class="param-study">paper: 50</div>
+            <div class="param-hint">Per method, top-N up/down queried for interactions</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="ENCORI min CLIP exp">ENCORI min CLIP exp</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="1" onclick="resetParam(this)">↺</button>
+              <label>ENCORI min CLIP exp</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="1" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="encori_clip_exp_num" data-param="encori_clip_exp_num" data-kind="val" min="0"
                    value="{{ defaults.get('de', {}).get('encori_clip_exp_num', 1) }}">
-            <div class="param-study" data-en="paper: 1">本研究：1</div>
-            <div class="param-hint" data-en="ENCORI minimum CLIP experiments">ENCORI 最低 CLIP 實驗數</div>
+            <div class="param-study">paper: 1</div>
+            <div class="param-hint">ENCORI minimum CLIP experiments</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="ENCORI min programs">ENCORI min programs</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+              <label>ENCORI min programs</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="2" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="encori_program_num" data-param="encori_program_num" data-kind="val" min="0"
                    value="{{ defaults.get('de', {}).get('encori_program_num', 2) }}">
-            <div class="param-study" data-en="paper: 2">本研究：2</div>
-            <div class="param-hint" data-en="ENCORI minimum prediction programmes">ENCORI 最低預測程式數</div>
+            <div class="param-study">paper: 2</div>
+            <div class="param-hint">ENCORI minimum prediction programmes</div>
           </div>
         </div>
-        <h3 class="param-group-head" data-en="Biomarker scoring">生物標記評分</h3>
+        <h3 class="param-group-head">Biomarker scoring</h3>
         <div class="param-grid">
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="sig cap (-log10 p)">sig cap (−log₁₀ p)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="10" onclick="resetParam(this)">↺</button>
+              <label>sig cap (-log10 p)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="10" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="sig_cap" data-param="sig_cap" data-kind="val" step="1" min="1"
                    value="{{ defaults.get('de', {}).get('biomarker', {}).get('sig_cap', 10) }}">
-            <div class="param-study" data-en="paper: 10">本研究：10</div>
-            <div class="param-hint" data-en="Cap on -log10(p) in significance component">顯著性分量的上限</div>
+            <div class="param-study">paper: 10</div>
+            <div class="param-hint">Cap on -log10(p) in significance component</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="fc cap (|log2FC|)">fc cap (|log₂FC|)</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+              <label>fc cap (|log2FC|)</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="5" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="fc_cap" data-param="fc_cap" data-kind="val" step="1" min="1"
                    value="{{ defaults.get('de', {}).get('biomarker', {}).get('fc_cap', 5) }}">
-            <div class="param-study" data-en="paper: 5">本研究：5</div>
-            <div class="param-hint" data-en="Cap on |log2FC| in fold-change component">倍數分量的上限</div>
+            <div class="param-study">paper: 5</div>
+            <div class="param-hint">Cap on |log2FC| in fold-change component</div>
           </div>
           <div class="param-group">
             <div class="param-row-head">
-              <label data-en="LOO max candidates">LOO max candidates</label>
-              <button type="button" class="param-reset" title="還原本研究值" data-study="500" onclick="resetParam(this)">↺</button>
+              <label>LOO max candidates</label>
+              <button type="button" class="param-reset" title="Reset to study value" data-study="500" onclick="resetParam(this)">↺</button>
             </div>
             <input type="number" name="stability_max_candidates" data-param="stability_max_candidates" data-kind="val" min="1"
                    value="{{ defaults.get('de', {}).get('biomarker', {}).get('stability_max_candidates', 500) }}">
-            <div class="param-study" data-en="paper: 500">本研究：500</div>
-            <div class="param-hint" data-en="Max candidates tested in LOO stability">留一穩定性最多測試候選數</div>
+            <div class="param-study">paper: 500</div>
+            <div class="param-hint">Max candidates tested in LOO stability</div>
           </div>
         </div>
         <div class="comp-block">
-          <div class="comp-head" data-en="Six biomarker components (enable + weight; at least one enabled, not 'known' alone)">六個生物標記分量（啟用 + 權重；至少一個啟用，不可只留 known）</div>
+          <div class="comp-head">Six biomarker components (enable + weight; at least one enabled, not 'known' alone)</div>
             <div class="comp-row">
-              <span class="comp-name" data-en="Significance">顯著性</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="sig" data-ck="enabled" {% if cmp.get('sig', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">Significance</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="sig" data-ck="enabled" {% if cmp.get('sig', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="sig" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('sig', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
             <div class="comp-row">
-              <span class="comp-name" data-en="Fold change">倍數變化</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="fc" data-ck="enabled" {% if cmp.get('fc', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">Fold change</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="fc" data-ck="enabled" {% if cmp.get('fc', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="fc" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('fc', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
             <div class="comp-row">
-              <span class="comp-name" data-en="Confidence">可信度</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="conf" data-ck="enabled" {% if cmp.get('conf', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">Confidence</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="conf" data-ck="enabled" {% if cmp.get('conf', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="conf" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('conf', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
             <div class="comp-row">
-              <span class="comp-name" data-en="Known circRNA">已知 circRNA</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="known" data-ck="enabled" {% if cmp.get('known', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">Known circRNA</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="known" data-ck="enabled" {% if cmp.get('known', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="known" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('known', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
             <div class="comp-row">
-              <span class="comp-name" data-en="miRNA interaction">miRNA 交互</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="mirna" data-ck="enabled" {% if cmp.get('mirna', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">miRNA interaction</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="mirna" data-ck="enabled" {% if cmp.get('mirna', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="mirna" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('mirna', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
             <div class="comp-row">
-              <span class="comp-name" data-en="RBP interaction">RBP 交互</span>
-              <label class="switch-lite"><input type="checkbox" data-comp="rbp" data-ck="enabled" {% if cmp.get('rbp', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <span class="comp-name">RBP interaction</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="rbp" data-ck="enabled" {% if cmp.get('rbp', {}).get('enabled', True) %}checked{% endif %}> <span>on</span></label>
               <input type="number" class="comp-w" data-comp="rbp" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('rbp', {}).get('weight', 1.0) }}">
-              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+              <button type="button" class="param-reset" title="Reset to study value" onclick="resetComp(this)">↺</button>
             </div>
         </div>
       </div>
@@ -1545,16 +1417,10 @@
 
     <!-- ── Buttons ── -->
     <div class="btn-row">
-      <button type="submit" name="action" value="save" class="btn btn-save" data-en="💾 Save Settings">
-        💾 儲存設定
-      </button>
+      <button type="submit" name="action" value="save" class="btn btn-save">💾 Save Settings</button>
       <button type="submit" name="action" value="run" class="btn btn-run"
-              id="run-btn" data-en="🚀 Save & Run">
-        🚀 儲存並加入佇列
-      </button>
-      <a href="/status" class="btn btn-status" style="text-decoration:none" data-en="📊 View Status">
-        📊 查看執行狀態
-      </a>
+              id="run-btn">🚀 Save & Run</button>
+      <a href="/status" class="btn btn-status" style="text-decoration:none">📊 View Status</a>
     </div>
 
   </form>
@@ -1657,11 +1523,11 @@
     resetMethod();
   }
 
-  // Baseline of every parameter as the page first rendered (the GLOBAL config).
-  // collectParams() injects ONLY the fields the user actually changed, so a
-  // launch overrides just those on top of the target project's own snapshot --
-  // untouched fields keep the project's saved values (never clobbered by the
-  // globally-displayed defaults).
+  // Baseline of every parameter as the page first rendered (the PAPER defaults
+  // from default.yaml). collectParams() injects ONLY the fields the user
+  // actually changed, so a launch overrides just those on top of the target
+  // project's own snapshot -- untouched fields keep the project's saved values
+  // (never clobbered by the displayed paper defaults).
   var _paramBaseline = null;
   var _COMP_KEYS = ['sig','fc','conf','known','mirna','rbp'];
 
@@ -1854,31 +1720,28 @@
   let _localSamples = [];
 
   async function scanFastq() {
-    const isEn = localStorage.getItem('circrna_lang') === 'en';
     const path = document.getElementById('local-path').value.trim();
-    if (!path) { alert(isEn ? 'Please enter a directory path' : '請輸入目錄路徑'); return; }
+    if (!path) { alert('Please enter a directory path'); return; }
     const btn = document.getElementById('scan-btn');
     const status = document.getElementById('scan-status');
-    btn.innerHTML = isEn ? '⏳ Scanning…' : '⏳ 掃描中…'; btn.disabled = true;
+    btn.innerHTML = '⏳ Scanning…'; btn.disabled = true;
     status.textContent = '';
     try {
       const resp = await fetch('/api/scan_fastq?path=' + encodeURIComponent(path));
       const data = await resp.json();
       if (data.error) { status.textContent = '❌ ' + data.error; return; }
       if (data.count === 0) {
-        status.textContent = isEn
-          ? '⚠️ No paired FASTQ files found. Check filename format (_1/_2 or _R1/_R2).'
-          : '⚠️ 未找到配對的 FASTQ 檔案，請確認檔名格式（_1/_2 或 _R1/_R2）';
+        status.textContent = '⚠️ No paired FASTQ files found. Check filename format (_1/_2 or _R1/_R2).';
         return;
       }
-      status.textContent = isEn ? `✅ Found ${data.count} sample(s)` : `✅ 找到 ${data.count} 個樣本`;
+      status.textContent = `✅ Found ${data.count} sample(s)`;
       _localSamples = data.samples;
       renderLocalSamples(data.samples);
     } catch (e) {
-      status.textContent = (isEn ? '❌ Scan failed: ' : '❌ 掃描失敗：') + e.message;
+      status.textContent = '❌ Scan failed: ' + e.message;
     } finally {
       const lbl = document.getElementById('scan-btn-label');
-      if (lbl) { lbl.innerHTML = isEn ? '🔍 Scan' : '🔍 掃描'; }
+      if (lbl) { lbl.innerHTML = '🔍 Scan'; }
       btn.disabled = false;
     }
   }
@@ -1993,7 +1856,7 @@
       if (caseInp) caseInp.value = d.case;
       if (ctrlInp) ctrlInp.value = d.control;
       if (badge) {
-        badge.textContent = `✓ 自動偵測（${d.rows} 個樣本）`;
+        badge.textContent = `✓ Auto-detected (${d.rows} samples)`;
         badge.style.display = 'inline-flex';
         setTimeout(() => { badge.style.display = 'none'; }, 6000);
       }
@@ -2007,273 +1870,6 @@
     if (v && v.value.trim().length >= 6) detectLabels(v.value.trim());
   })();
 
-  // ── Language switcher ─────────────────────────────────────────────────────
-  const _LANG_ZH = {};
-  const _LANG_EN_CONTAINERS = {
-    'panel-manual-desc': `Enter SRR IDs and specify conditions, or upload an existing <code>library_info.csv</code>. Suitable for selecting specific samples from large datasets.`,
-    'panel-local-desc': `Specify a FASTQ directory on the server. The system auto-detects paired files, creates symlinks, and runs the pipeline. Supported formats: <code>*_1.fastq.gz / *_2.fastq.gz</code>, <code>*_R1.fastq.gz / *_R2.fastq.gz</code>, etc.`,
-    'guide-body': `
-      <p style="font-size:13px;color:var(--muted);margin:12px 0 14px">
-        Verify these conditions before searching for a new dataset on GEO to maximize circRNA detection quality and DE significance.
-      </p>
-      <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#0f766e;">✅ Required Conditions Checklist</div>
-      <ul class="guide-checklist">
-        <li><span class="gi">✅</span><span><b>Read length ≥ 100 bp PE</b> (BSJ detection requires reads spanning the back-splice junction)</span></li>
-        <li><span class="gi">✅</span><span><b>Total RNA (rRNA-depleted)</b>, not poly-A selection</span></li>
-        <li><span class="gi">✅</span><span><b>≥ 3 replicates per group</b> (≥ 5 recommended to pass FDR correction)</span></li>
-        <li><span class="gi">✅</span><span><b>Clear case vs. control</b> (tumor/normal, treatment/vehicle)</span></li>
-        <li><span class="gi">⚠️</span><span>Sequencing depth <b>≥ 50M reads/sample</b> (&lt;30M significantly reduces sensitivity)</span></li>
-        <li><span class="gi">⚠️</span><span>Tissue samples preferred (cell lines have fewer circRNAs; low biomarker translatability)</span></li>
-      </ul>
-      <div style="font-weight:700;font-size:13px;margin:14px 0 8px;color:#0f766e;">📊 Key Factor Quick Reference</div>
-      <table class="guide-factor-table">
-        <thead><tr><th>Factor</th><th class="gf-ok">✅ Recommended</th><th class="gf-warn">⚠️ Acceptable</th><th class="gf-bad">❌ Avoid</th></tr></thead>
-        <tbody>
-          <tr><td><b>Read length</b></td><td>≥ 150 bp PE</td><td>75–100 bp PE</td><td>50 bp PE (DCC nearly fails; adaptive fallback required)</td></tr>
-          <tr><td><b>RNA-Seq type</b></td><td>Total RNA (rRNA-depleted)</td><td>RNase R enriched</td><td>poly-A selection (circRNA ≈ 0)</td></tr>
-          <tr><td><b>Sample type</b></td><td>Tissue (tumor/normal)</td><td>Cell line (KO/OE)</td><td>Cell line + drug (limited circRNA DE)</td></tr>
-          <tr><td><b>Sample count</b></td><td>≥ 5 per group</td><td>3–4 per group</td><td>&lt;3 per group (insufficient statistical power)</td></tr>
-          <tr><td><b>Study design</b></td><td>Paired tumor/normal (same patient)</td><td>Unpaired tumor vs. normal</td><td>No control group</td></tr>
-        </tbody>
-      </table>`,
-
-    'tut-workflow': `
-      <div style="text-align:center;margin:4px 0 20px;">
-        <img src="/static/pipeline_diagram2.png?v=7" alt="circRNA Analysis Pipeline"
-             style="max-width:100%;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.08);cursor:zoom-in;"
-             onclick="openLightbox('/static/pipeline_diagram2.png?v=7')"
-             title="Click to zoom">
-        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Click diagram to zoom</div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">1</div>
-        <div class="step-content">
-          <h4>Select a GEO Dataset</h4>
-          <img class="tut-shot" src="/static/tutorial/step1_en.png" alt="Dataset Selection Guide screenshot"
-               onclick="openLightbox('/static/tutorial/step1_en.png')">
-          <p>Search for circRNA-related studies on <a href="https://www.ncbi.nlm.nih.gov/geo/" target="_blank">NCBI GEO</a>.
-             Verify these three key fields for your target Series:</p>
-          <dl class="tut-kv">
-            <dt>Library Strategy</dt><dd>RNA-Seq (not miRNA-Seq / ChIP-Seq)</dd>
-            <dt>Library Selection</dt><dd><b>TOTAL</b> or <b>other</b> (rRNA-depleted); avoid <b>POLY_A</b></dd>
-            <dt>avgLength (SRA RunInfo)</dt><dd>≥ 100 bp (150 bp PE is optimal)</dd>
-          </dl>
-          <div class="tip-box">💡 Open the "Dataset Selection Guide" above for a detailed factor table and list of tested datasets.</div>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">2</div>
-        <div class="step-content">
-          <h4>Configure Analysis Parameters (Steps 1–3)</h4>
-          <img class="tut-shot" src="/static/tutorial/step2_en.png" alt="Step 1-3 configuration forms screenshot"
-               onclick="openLightbox('/static/tutorial/step2_en.png')">
-          <p>Fill in the Step 1–3 forms below the launch panel:</p>
-          <dl class="tut-kv">
-            <dt>Step 1 — Detection tools</dt>
-            <dd>Default: <b>CIRIquant + DCC (consensus mode)</b>. For read length ≤ 75 bp, use CIRIquant only.
-                Enable "Adaptive fallback" to auto-downgrade to single-tool mode when detection counts are severely imbalanced.</dd>
-            <dt>Step 2 — DE methods</dt>
-            <dd>All three methods (edgeR / DESeq2 / limma-voom) <b>always run</b>.
-                Choose a "primary display method" for the report. For small samples (n=3), recommend <b>edgeR_ciriquant</b> or <b>limma-voom</b>.</dd>
-            <dt>Step 3 — Advanced params</dt>
-            <dd>min BSJ reads (noise filter), FDR / log2FC thresholds; defaults are fine for most datasets.</dd>
-          </dl>
-          <div class="info-box">ℹ️ Click "Save Settings" to save your configuration without launching the pipeline yet.</div>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">3</div>
-        <div class="step-content">
-          <h4>Launch Analysis</h4>
-          <img class="tut-shot" src="/static/tutorial/step3_en.png" alt="Launch Analysis three modes screenshot"
-               onclick="openLightbox('/static/tutorial/step3_en.png')">
-          <p>Three launch modes — choose based on your data source:</p>
-          <dl class="tut-kv">
-            <dt>Mode 1: GEO One-Click</dt>
-            <dd>Enter a GSE ID (e.g. <span class="code-inline">GSE113230</span>) and click "🚀 Launch".
-                The system downloads FASTQ from SRA and runs the complete pipeline automatically.</dd>
-            <dt>Mode 2: Manual SRR List</dt>
-            <dd>Ideal for <b>selecting specific samples</b> from a large dataset, or customizing condition labels (tumor/normal, etc.).
-                Enter SRR IDs row by row, or upload a CSV (<span class="code-inline">srr_id,condition</span>).</dd>
-            <dt>Mode 3: Local FASTQ</dt>
-            <dd>If FASTQ files already exist on the server, specify the directory path. The system auto-detects read pairs
-                (_1/_2, _R1/_R2, etc.), creates symlinks, and starts from the QC step — skipping download.</dd>
-          </dl>
-          <div class="warn-box">⚠️ After launching, use the "View Status" page to monitor progress — do not refresh the settings page.</div>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">4</div>
-        <div class="step-content">
-          <h4>Monitor Progress</h4>
-          <img class="tut-shot" src="/static/tutorial/step4_en.png" alt="Status page analysis steps screenshot"
-               onclick="openLightbox('/static/tutorial/step4_en.png')">
-          <p>After launch, click "📊 View Status" or enter the job ID (format <span class="code-inline">GSE113230-XXXX</span>).</p>
-          <div class="tut-flow">
-            <span class="tut-flow-step">Download SRA</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">FastQC</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">fastp trim</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">CIRIquant</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">STAR ×3</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">DCC</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">Consensus filter</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">DE analysis</span><span class="tut-flow-arrow">→</span>
-            <span class="tut-flow-step">Report</span>
-          </div>
-          <dl class="tut-kv">
-            <dt>CIRIquant</dt><dd>Longest step (~2–4 h/sample on NFS); up to 3 run in parallel</dd>
-            <dt>DCC</dt><dd>Requires STAR mate1/mate2 to finish first; ~15–30 min/sample</dd>
-            <dt>DE + Report</dt><dd>~10–20 min after all circRNA detection completes</dd>
-          </dl>
-          <div class="tip-box">💡 The status page auto-refreshes every 5 seconds. Completed stages are correctly inferred even after web UI restart.</div>
-        </div>
-      </div>
-      <div class="step-card">
-        <div class="step-num">5</div>
-        <div class="step-content">
-          <h4>Download &amp; Interpret Results</h4>
-          <img class="tut-shot" src="/static/tutorial/step5_en.png" alt="Download report buttons screenshot"
-               onclick="openLightbox('/static/tutorial/step5_en.png')">
-          <p>When all steps complete, "📥 Download Report" and "🔗 Open Online" buttons appear at the top of the status page.</p>
-          <dl class="tut-kv">
-            <dt>report.html</dt><dd>Self-contained single HTML file; opens offline with all interactive charts</dd>
-            <dt>count_matrix.tsv</dt><dd>BSJ count matrix; usable for custom downstream analysis</dd>
-            <dt>de_results.tsv</dt><dd>Full results for all 3 DE methods (logFC, p-value, Type classification)</dd>
-          </dl>
-          <div class="info-box">ℹ️ Switch to the "📊 Report Guide" tab above to understand each section of the report.</div>
-        </div>
-      </div>`,
-
-    'tut-report': `
-      <div class="rpt-section-title">① Summary Stat-Boxes &amp; DE Method Switcher</div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-        The report header shows four stat-boxes (Total circRNAs / Significant / Up / Down) and three method toggle buttons.
-      </p>
-      <dl class="tut-kv" style="font-size:12px">
-        <dt>Total circRNAs</dt><dd>circRNAs passing consensus filter and entering DE analysis (after low-expression filtering)</dd>
-        <dt>Significant</dt><dd>circRNAs with |log2FC| ≥ threshold (default 1.0) and p-value &lt; 0.05</dd>
-        <dt>edgeR_ciriquant</dt><dd>Primary method; BSJ/FSJ ratio test; classifies Type I/II; best for small samples</dd>
-        <dt>DESeq2</dt><dd>BSJ count Wald test; poscounts normalization; most conservative</dd>
-        <dt>limma-voom</dt><dd>TMM + voom weights; most robust for sparse counts; highest DE count</dd>
-      </dl>
-      <div class="tip-box">💡 Switching methods instantly updates the Volcano, Heatmap, Top DE table, and Biomarker table — no page reload required.</div>
-
-      <div class="rpt-section-title">② Venn Diagram — 3-Method Overlap</div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-        Three circles represent the significant DE circRNAs from each method. <b>Click any region</b> to view the circRNA list.
-      </p>
-      <dl class="tut-kv" style="font-size:12px">
-        <dt>Center (all 3)</dt><dd>Significant in all three methods — highest confidence; prioritize these for follow-up</dd>
-        <dt>Single-method only</dt><dd>Method-specific results; edgeR-unique often reflect FSJ ratio effects; limma-unique are often low-abundance</dd>
-        <dt>Overlap &gt; 60%</dt><dd>High cross-method agreement indicates robust DE results; small samples (n=3) typically show lower overlap</dd>
-      </dl>
-
-      <div class="rpt-section-title">③ Type I / II Classification (edgeR_ciriquant only)</div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:4px">
-        edgeR_ciriquant's BSJ/FSJ ratio test distinguishes two regulatory modes:
-      </p>
-      <div style="font-size:12px;line-height:1.7">
-        <span class="rpt-badge rpt-type1">Type I</span>
-        <b>circRNA-specific regulation</b>: BSJ count ratio changes, FSJ (linear transcript) does not. True change in circularization efficiency — the primary target for circRNA biomarker research. Typical proportion: 85–97%.<br>
-        <span class="rpt-badge rpt-type2">Type II</span>
-        <b>Dual-layer co-regulation</b>: BSJ ratio significant AND FSJ independently significant. Both circRNA and parent gene change simultaneously.<br>
-        <span class="rpt-badge rpt-ns">Type III / NS</span>
-        FSJ significant but BSJ not, or neither meets the threshold. Not counted as significant DE.
-      </div>
-      <div class="info-box">ℹ️ High Type I proportion (&gt;80%) indicates circRNA-specific regulation was found — these candidates have higher clinical biomarker potential.</div>
-
-      <div class="rpt-section-title">④ Biomarker Candidate Table</div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-        Significant DE circRNAs are ranked by a six-dimensional composite score. Top 30 are shown.
-      </p>
-      <dl class="tut-kv" style="font-size:12px">
-        <dt>sig_norm</dt><dd>−log10(p-value); higher significance → higher score (capped at 10)</dd>
-        <dt>fc_norm</dt><dd>|log2FC|; larger effect size → higher score (capped at 5)</dd>
-        <dt>conf_norm</dt><dd>Consensus confidence: log2(BSJ+1) × coordinate agreement; higher = more reliable</dd>
-        <dt>known_bonus</dt><dd>Recorded in circBase database → +1 (known circRNA)</dd>
-        <dt>mirna_norm</dt><dd>Number of distinct miRNA sponge bindings (from CircInteractome/ENCORI)</dd>
-        <dt>rbp_norm</dt><dd>Number of distinct RBP binding sites (from CircInteractome/ENCORI)</dd>
-      </dl>
-      <div class="tip-box">💡 Click any circ_id to open a detail modal showing miRNA sponge sites, RBP binding, mini Volcano, and Heatmap.</div>
-
-      <div class="rpt-section-title">⑤ circRNA Detail Modal — Circular Structure &amp; Interaction</div>
-      <p style="font-size:13px;color:#374151;line-height:1.6;margin-bottom:6px">
-        Click any circ_id to open a detail window with four tabs:
-      </p>
-      <dl class="tut-kv" style="font-size:12px">
-        <dt>⬛ Circular Structure</dt>
-        <dd>Circular diagram showing exon architecture. Outer badges = miRNA binding sites; inner = RBP sites.
-            Click a badge to expand/collapse its binding info. Download as SVG.</dd>
-        <dt>📺 miRNA Sponge</dt>
-        <dd>All miRNA binding sites with Priority Score (8mer seed +4, CLIP evidence +3, circBase known +1).
-            Binding Seq column auto-fetches sequences from UCSC hg19 API. Sortable; CSV download.</dd>
-        <dt>🧬 RBP Binding</dt>
-        <dd>RBP binding site list with Priority Score including CLIP evidence, ENCORI support, in_circ classification.</dd>
-        <dt>📈 Volcano / 🔥 Heatmap</dt>
-        <dd>Mini interactive charts showing this circRNA's position in the global context. Download as PNG.</dd>
-      </dl>
-      <div class="info-box">ℹ️ miRNA and RBP data come from CircInteractome and ENCORI (union of top-50 up/down across all 3 DE methods; ~150–250 circRNAs). Entries without interaction data show "—".</div>
-
-      <div class="rpt-section-title">⑥ Heatmap &amp; Volcano Tips</div>
-      <dl class="tut-kv" style="font-size:12px">
-        <dt>Heatmap Top-N control</dt><dd>Default: 10 up + 10 down; adjustable up to 50+50. Tumor columns on left (red), Normal on right (green)</dd>
-        <dt>Volcano label toggle</dt><dd>Top-right "Heatmap circles: ON/OFF" toggles markers for the top-N heatmap circRNAs on the Volcano</dd>
-        <dt>Chart download</dt><dd>Plotly floating toolbar (top-right of each chart) → download PNG; table "⬇ CSV" buttons export data</dd>
-        <dt>Print / Save PDF</dt><dd>"🖨 Print" button at page top; @media print layout prevents page breaks inside charts</dd>
-      </dl>`
-  };
-
-  function switchLang(lang) {
-    // 1. Short-text elements with data-en attribute
-    document.querySelectorAll('[data-en]').forEach(function(el) {
-      if (lang === 'en') {
-        if (!el.dataset.zh) el.dataset.zh = el.innerHTML;
-        el.innerHTML = el.dataset.en;
-      } else {
-        if (el.dataset.zh !== undefined) el.innerHTML = el.dataset.zh;
-      }
-    });
-
-    // 2. Long content containers
-    Object.keys(_LANG_EN_CONTAINERS).forEach(function(id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      if (!_LANG_ZH[id]) _LANG_ZH[id] = el.innerHTML;
-      el.innerHTML = lang === 'en' ? _LANG_EN_CONTAINERS[id] : _LANG_ZH[id];
-    });
-
-    // 3. Placeholder translations (data-ph-en attribute)
-    document.querySelectorAll('[data-ph-en]').forEach(function(el) {
-      if (lang === 'en') {
-        if (!el.dataset.phZh) el.dataset.phZh = el.placeholder;
-        el.placeholder = el.dataset.phEn;
-      } else {
-        if (el.dataset.phZh) el.placeholder = el.dataset.phZh;
-      }
-    });
-
-    // 4. Toggle button state
-    document.querySelectorAll('.lang-btn').forEach(function(b) {
-      b.classList.toggle('active', b.dataset.lang === lang);
-    });
-
-    localStorage.setItem('circrna_lang', lang);
-  }
-
-  // Restore language: URL param (?lang=en from magic link) takes priority over localStorage
-  (function() {
-    var params = new URLSearchParams(window.location.search);
-    var urlLang = params.get('lang');
-    if (urlLang === 'en') {
-      switchLang('en');
-      params.delete('lang');
-      var qs = params.toString();
-      history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
-    } else {
-      var saved = localStorage.getItem('circrna_lang');
-      if (saved === 'en') switchLang('en');
-    }
-  })();
 
   // Tutorial toggle
   function toggleTutorial() {
@@ -2294,16 +1890,15 @@
   // ── PDF print ────────────────────────────────────────────────────────────────
   function printSection(type, e) {
     e.stopPropagation();
-    const isEn = localStorage.getItem('circrna_lang') === 'en';
 
     let title, bodyHtml;
     if (type === 'guide') {
-      title = isEn ? 'Dataset Selection Guide' : '資料集選擇指引 — circRNA Analysis Pipeline';
+      title = 'Dataset Selection Guide';
       bodyHtml = document.getElementById('guide-body').innerHTML;
     } else {
-      title = isEn ? 'Pipeline Tutorial — circRNA Analysis Pipeline' : 'Pipeline 使用教學 — circRNA Analysis Pipeline';
-      const wfTitle = isEn ? '⚙️ Workflow' : '⚙️ 操作流程';
-      const rptTitle = isEn ? '📊 Report Guide' : '📊 報告解讀';
+      title = 'Pipeline Tutorial — circRNA Analysis Pipeline';
+      const wfTitle = '⚙️ Workflow';
+      const rptTitle = '📊 Report Guide';
       const wf  = document.getElementById('tut-workflow').innerHTML;
       const rpt = document.getElementById('tut-report').innerHTML;
       bodyHtml = `
@@ -2383,7 +1978,7 @@
         hr.section-sep{break-after:page}
       }`;
 
-    const html = `<!DOCTYPE html><html lang="${isEn?'en':'zh-TW'}"><head>
+    const html = `<!DOCTYPE html><html lang="en"><head>
       <meta charset="UTF-8">
       <title>${title}</title>
       <style>${css}</style>

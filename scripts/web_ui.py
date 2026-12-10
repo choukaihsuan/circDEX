@@ -46,6 +46,7 @@ from flask import (Flask, abort, jsonify, redirect, render_template,
                    request, session, url_for)
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
+from werkzeug.security import check_password_hash
 
 BASE_DIR = Path(__file__).parent.parent
 CONFIG_PATH = BASE_DIR / "config.yaml"
@@ -67,6 +68,16 @@ TOKEN_MINUTES = 30        # magic link expiry
 ALLOWED_EMAILS = {
     e.strip().lower() for e in os.environ.get("PIPELINE_ALLOWED_EMAILS", "").split(",") if e.strip()
 }
+
+# Reviewer accounts for manuscript review: username:werkzeug_hash pairs (hashes,
+# never plaintext). A reviewer logs in with username+password, no email link.
+REVIEWER_ACCOUNTS = {}
+for _pair in os.environ.get("PIPELINE_REVIEWER_ACCOUNTS", "").split(","):
+    _pair = _pair.strip()
+    if ":" in _pair:
+        _u, _h = _pair.split(":", 1)
+        if _u.strip() and _h.strip():
+            REVIEWER_ACCOUNTS[_u.strip().lower()] = _h.strip()
 
 
 def _get_secret_key() -> str:
@@ -415,7 +426,7 @@ _CD_EMAIL_HEADER = """
 """
 
 
-def send_magic_link(to_email: str, link: str, lang: str = "zh") -> bool:
+def send_magic_link(to_email: str, link: str, lang: str = "en") -> bool:
     """Send magic link email."""
     if lang == "en":
         subject = "CircDEX – Login Link"
@@ -429,14 +440,14 @@ def send_magic_link(to_email: str, link: str, lang: str = "zh") -> bool:
 </div>
 """
     else:
-        subject = "CircDEX 登入連結"
+        subject = "CircDEX – Login Link"
         html_body = f"""
 {_CD_EMAIL_HEADER}
 <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:0 4px 24px">
-<p>您好，</p>
-<p>請點擊以下連結登入 CircDEX（連結 {TOKEN_MINUTES} 分鐘內有效）：</p>
+<p>Hello,</p>
+<p>Click the link below to sign in to CircDEX (valid for {TOKEN_MINUTES} minutes):</p>
 <p><a href="{link}" style="font-size:15px;font-weight:bold;color:#2563eb;">{link}</a></p>
-<p style="color:#94a3b8;font-size:12px;margin-top:20px">如非您本人操作，請忽略此信件。</p>
+<p style="color:#94a3b8;font-size:12px;margin-top:20px">If you did not request this, please ignore this email.</p>
 </div>
 """
     return _send_html_email(to_email, subject, html_body, log_tag="Auth")
@@ -499,6 +510,26 @@ def _notify_queued(user_email: str, gse_id: str, job_id: str) -> None:
         print(f"[Queue] notify_queued failed: {e}", flush=True)
 
 
+# Published results that exist on disk but are not part of the cross-dataset
+# table (_DATASET_META): GSE55872_results holds the benchmark ground truth.
+_PROTECTED_EXTRA = {"GSE55872"}
+
+
+def _is_reviewer() -> bool:
+    return session.get("email", "") in REVIEWER_ACCOUNTS
+
+
+def _guard_reviewer_published(project_id: str) -> None:
+    """Reviewers may run NEW analyses but must not overwrite a published
+    dataset's config/results."""
+    pid = (project_id or "").strip().upper()
+    if _is_reviewer() and (pid in _DATASET_META or pid in _PROTECTED_EXTRA):
+        abort(403, description=(
+            f"Reviewer accounts cannot submit an analysis for the published dataset {pid}, "
+            "to protect the results reported in the manuscript. To try the submission "
+            "workflow, use a different accession, or a Manual/Local run with a new project ID."))
+
+
 # ── before_request: enforce login ─────────────────────────────────────────────
 
 _NO_AUTH_ENDPOINTS = {"login", "auth_magic_link", "logout", "static"}
@@ -527,17 +558,37 @@ def login():
     sent_email = ""
     lang = "zh"
     error_en = ""
+    if request.method == "POST" and request.form.get("password") is not None:
+        username = request.form.get("username", "").strip().lower()
+        password = request.form.get("password", "")
+        h = REVIEWER_ACCOUNTS.get(username)
+        if h and check_password_hash(h, password):
+            session["email"] = username
+            session["session_expires"] = (
+                datetime.now() + timedelta(days=SESSION_DAYS)
+            ).strftime("%Y-%m-%d %H:%M:%S")
+            auth_log(username, "login_success_reviewer", request.remote_addr)
+            from urllib.parse import urlparse as _up
+            next_url = request.args.get("next") or url_for("index")
+            if _up(next_url).scheme or _up(next_url).netloc:
+                next_url = url_for("index")
+            return redirect(next_url)
+        auth_log(username, "login_rejected_reviewer", request.remote_addr)
+        return render_template("login.html", sent=None, sent_email="",
+                               error="Invalid username or password.",
+                               error_en="Invalid username or password.",
+                               TOKEN_MINUTES=TOKEN_MINUTES, lang="en")
     if request.method == "POST":
         lang = request.form.get("lang", "zh")
         email = request.form.get("email", "").strip().lower()
         if not email or "@" not in email:
-            error    = "請輸入有效的 Email 地址。"
+            error    = "Please enter a valid email address."
             error_en = "Please enter a valid email address."
         elif email not in ALLOWED_EMAILS:
             # Deliberately the same error as "invalid address": telling an
             # unauthorized caller "that address isn't on the list" confirms
             # the list exists and invites enumeration by trying addresses.
-            error    = "請輸入有效的 Email 地址。"
+            error    = "Please enter a valid email address."
             error_en = "Please enter a valid email address."
             auth_log(email, "login_rejected_not_whitelisted", request.remote_addr)
         else:
@@ -559,7 +610,7 @@ def auth_magic_link(token: str):
     email = auth_validate_token(token)
     if not email:
         return render_template("login.html", sent=None, sent_email="",
-                               error="連結已失效或已使用，請重新登入。",
+                               error="Link has expired or already been used. Please request a new one.",
                                error_en="Link has expired or already been used. Please request a new one.",
                                TOKEN_MINUTES=TOKEN_MINUTES, lang=lang)
     session["email"] = email
@@ -1510,7 +1561,7 @@ def _infer_stages_from_files(results_dir_str: str, stages: list,
 def tail_log(n: int = 80, path: Optional[Path] = None) -> str:
     p = path or LOG_PATH
     if not p.exists():
-        return "（尚無 log 檔）"
+        return "(no log file yet)"
     lines = p.read_text(errors="replace").splitlines()
     return "\n".join(lines[-n:])
 
@@ -1582,8 +1633,12 @@ def index():
     de_method = defaults.get("de", {}).get("method", "edgeR_ciriquant")
     registry = load_registry()
     recent_jobs = list(reversed(list(registry.items())))[:5]
+    # Finished example report linked from the submit page (newest GSE97239 job).
+    demo_job = next((jid for jid, job in reversed(list(registry.items()))
+                     if job.get("gse_id") == "GSE97239"), None)
     return render_template(
         "index.html",
+        demo_job=demo_job,
         config=cfg,
         defaults=defaults,
         selected_tools=tools,
@@ -1596,6 +1651,8 @@ def index():
 @app.route("/update", methods=["POST"])
 def update():
     cfg = load_config()
+    # Before anything is written: both Save and Save & Run overwrite the snapshot.
+    _guard_reviewer_published(cfg.get("project_id", ""))
 
     # Absent fields keep their current value; invalid values are rejected
     # (400), never silently replaced by a default.
@@ -1653,6 +1710,7 @@ def run_gse():
     # path-safety check both routes share.
     gse_id = _validate_accession(gse_id)
     gse_id = _validate_project_id(gse_id)
+    _guard_reviewer_published(gse_id)
     # Reject bad parameter values before any state (or network call) happens.
     overrides = _parse_params_or_400(request.form)
 
@@ -1763,6 +1821,7 @@ def run_manual():
     """Start pipeline from manual SRR list or uploaded CSV."""
     cores      = max(1, min(int(request.form.get("cores", 8)), 24))
     project_id = _validate_project_id(request.form.get("project_id", "").strip().upper() or "CUSTOM")
+    _guard_reviewer_published(project_id)
     tumor_label  = request.form.get("tumor_label",  "tumor").strip()  or "tumor"
     normal_label = request.form.get("normal_label", "normal").strip() or "normal"
     # Validate on a throwaway cfg (build_project_config only reads) so both
@@ -1882,15 +1941,15 @@ def api_scan_fastq():
     for FASTQ files to import, not arbitrary server paths."""
     path = request.args.get("path", "").strip()
     if not path:
-        return jsonify({"error": "未指定路徑"}), 400
+        return jsonify({"error": "No path specified"}), 400
     p = Path(path)
     if not p.exists():
-        return jsonify({"error": f"路徑不存在：{path}"}), 404
+        return jsonify({"error": f"Path does not exist: {path}"}), 404
     if not p.is_dir():
-        return jsonify({"error": f"非目錄：{path}"}), 400
+        return jsonify({"error": f"Not a directory: {path}"}), 400
     _scan_root = Path(_default_config().get("data_root") or str(BASE_DIR))
     if not _is_within_root(p, _scan_root):
-        return jsonify({"error": f"路徑不在允許範圍內（僅限 {_scan_root} 之下）：{path}"}), 403
+        return jsonify({"error": f"Path is outside the allowed root (must be under {_scan_root}): {path}"}), 403
 
     PAIR_PATTERNS = [
         ("_1.fastq.gz",      "_2.fastq.gz"),
@@ -1929,6 +1988,7 @@ def api_scan_fastq():
 def run_local():
     """Start pipeline with local FASTQ files (server-side paths via symlinks)."""
     project_id   = _validate_project_id(request.form.get("project_id", "").strip().upper() or "LOCAL")
+    _guard_reviewer_published(project_id)
     tumor_label  = request.form.get("tumor_label",  "tumor").strip() or "tumor"
     normal_label = request.form.get("normal_label", "normal").strip() or "normal"
     cores        = max(1, min(int(request.form.get("cores", 8)), 24))
@@ -2110,7 +2170,7 @@ def status_job(job_id: str):
     if job is None and qjob is None:
         return render_template(
             "status.html",
-            log=f"找不到任務編號：{job_id}",
+            log=f"Job ID not found: {job_id}",
             running=False,
             job=None,
             job_id=job_id,
@@ -2470,7 +2530,7 @@ def serve_qc(job_id: str):
     registry = load_registry()
     job = registry.get(job_id)
     if not job:
-        return "<h2>找不到此 job。</h2>", 404
+        return "<h2>Job not found.</h2>", 404
     gse_id = job["gse_id"]
     cfg = _load_existing_project_config_or_404(gse_id)
     results_dir = cfg.get("results_dir", "")
@@ -2478,11 +2538,11 @@ def serve_qc(job_id: str):
     if not qc_path.exists():
         return (
             f"<html><head><meta charset='utf-8'></head><body style='font-family:sans-serif;padding:40px'>"
-            f"<h2>⏳ MultiQC 報告尚未產生</h2>"
-            f"<p>MultiQC 需要所有 sample 的 FastQC 完成後才會執行。<br>"
-            f"目前仍有 sample 正在 QC / 下載中，請等 pipeline 全部完成後再試。</p>"
-            f"<p style='color:#888'>預期路徑：{qc_path}</p>"
-            f"<a href='javascript:history.back()'>← 返回</a>"
+            f"<h2>⏳ MultiQC report not generated yet</h2>"
+            f"<p>MultiQC runs only after FastQC completes for every sample.<br>"
+            f"Some samples are still downloading or in QC — please wait until the pipeline finishes and try again.</p>"
+            f"<p style='color:#888'>Expected path: {qc_path}</p>"
+            f"<a href='javascript:history.back()'>← Back</a>"
             f"</body></html>"
         ), 202
     return send_file(str(qc_path), mimetype="text/html",

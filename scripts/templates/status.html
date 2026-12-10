@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
   <meta http-equiv="Content-Language" content="zh-TW">
-  <title>CircDEX — Pipeline 執行狀態</title>
+  <title>CircDEX — Pipeline Status</title>
   <style>
     :root { --primary:#2563eb; --success:#16a34a; --error:#dc2626;
             --border:#e2e8f0; --bg:#f8fafc; --radius:12px;
@@ -163,13 +163,9 @@
     </div>
   </a>
   <nav class="cd-nav">
-    <a href="/" class="cd-nav-link" data-en="← Settings">← 設定</a>
+    <a href="/" class="cd-nav-link">← Settings</a>
     <div class="cd-nav-sep"></div>
-    <a href="/logout" class="cd-nav-link" data-en="Sign out">登出</a>
-    <div class="cd-lang-pill">
-      <button class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">中文</button>
-      <button class="lang-btn"        data-lang="en" onclick="switchLang('en')">EN</button>
-    </div>
+    <a href="/logout" class="cd-nav-link">Sign out</a>
   </nav>
 </header>
 
@@ -179,22 +175,22 @@
   {% if job %}
   <div class="job-card">
     <div class="job-id-block">
-      <div class="job-id-label" data-en="Job ID">任務編號</div>
+      <div class="job-id-label">Job ID</div>
       <div class="job-id-code" id="job-id-code">{{ job_id }}</div>
     </div>
-    <button class="copy-btn" id="copy-btn" onclick="copyJobId()" data-en="Copy ID">複製編號</button>
+    <button class="copy-btn" id="copy-btn" onclick="copyJobId()">Copy ID</button>
     <div class="job-meta">
       <div class="job-meta-gse">{{ job.gse_id }}</div>
       <div class="job-meta-time">
-        <span data-en="Started">啟動於</span> {{ job.start_time }}
+        <span>Started</span> {{ job.start_time }}
       </div>
     </div>
   </div>
   {% elif job_id %}
   <div style="padding:14px 18px;background:#fee2e2;border:1px solid #fca5a5;
               border-radius:10px;margin-bottom:20px;font-size:14px;color:#991b1b;">
-    <span data-en="Job not found:">找不到任務編號：</span><strong>{{ job_id }}</strong>
-    <span data-en=", please check the ID.">，請確認編號是否正確。</span>
+    <span>Job not found:</span><strong>{{ job_id }}</strong>
+    <span>, please check the ID.</span>
   </div>
   {% endif %}
 
@@ -204,12 +200,12 @@
               padding:16px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;">
     <span style="font-size:24px;">⏳</span>
     <div>
-      <div style="font-weight:700;font-size:15px;" data-en="Queued">排隊等待中</div>
+      <div style="font-weight:700;font-size:15px;">Queued</div>
       <div style="font-size:13px;color:#92400e;margin-top:2px;">
-        <span data-en="Position in queue:">目前排隊位置：第</span>
+        <span>Position in queue:</span>
         <strong>{{ queue_status.position }}</strong>
-        <span data-en="— will start automatically when the current job finishes.">位，pipeline 完成前一個工作後將自動執行。</span>
-        <a href="/queue" style="color:var(--primary);margin-left:8px;" data-en="View queue →">查看完整佇列 →</a>
+        <span>— will start automatically when the current job finishes.</span>
+        <a href="/queue" style="color:var(--primary);margin-left:8px;">View queue →</a>
       </div>
     </div>
   </div>
@@ -220,22 +216,22 @@
     <div class="status-row">
       <div class="dot {% if running %}dot-run{% else %}dot-idle{% endif %}" id="status-dot"></div>
       <span class="status-label" id="status-label">
-        {% if running %}流程執行中…
-        {% elif queue_status and queue_status.status == 'pending' %}排隊等待中…
-        {% else %}流程閒置（未執行）{% endif %}
+        {% if running %}Running…
+        {% elif queue_status and queue_status.status == 'pending' %}Queued…
+        {% else %}Idle (not running){% endif %}
       </span>
     </div>
     <div class="prog-wrap">
       <div class="prog-fill" id="prog-fill" style="width:0%"></div>
     </div>
-    <div class="prog-label" id="prog-label">— / — <span data-en="steps completed">步驟完成</span></div>
+    <div class="prog-label" id="prog-label">— / — <span>steps completed</span></div>
   </div>
 
   <!-- Stage status grid -->
   <div class="card">
-    <div class="card-title" data-en="Analysis Steps">分析步驟</div>
+    <div class="card-title">Analysis Steps</div>
     <div class="stage-grid" id="stages-grid">
-      <div style="color:#94a3b8;font-size:13px" data-en="Loading…">載入中…</div>
+      <div style="color:#94a3b8;font-size:13px">Loading…</div>
     </div>
   </div>
 
@@ -243,10 +239,10 @@
   <div class="card">
     <div class="log-toggle" id="log-toggle" onclick="toggleLog()">
       <span id="log-caret">▶</span>
-      <span data-en="Execution Log">執行 Log</span>
+      <span>Execution Log</span>
       <label class="auto-label" onclick="event.stopPropagation()">
         <input type="checkbox" id="auto-refresh" checked>
-        <span data-en="Auto-refresh every 5s">每 5 秒自動更新</span>
+        <span>Auto-refresh every 5s</span>
       </label>
     </div>
     <div id="log-wrap" style="display:none">
@@ -255,15 +251,15 @@
   </div>
 
   <div class="btn-row">
-    <a href="/" class="btn btn-back" data-en="← Settings">← 回到設定</a>
-    <button onclick="refreshAll()" class="btn btn-refresh" data-en="↻ Refresh">↻ 立即更新</button>
+    <a href="/" class="btn btn-back">← Settings</a>
+    <button onclick="refreshAll()" class="btn btn-refresh">↻ Refresh</button>
     {% if job_id %}
     <a href="/qc/{{ job_id }}" target="_blank" class="btn btn-qc" id="qc-btn" style="display:none"
-       data-en="🔬 QC Report">🔬 QC 報告</a>
+      >🔬 QC Report</a>
     <a href="/report/{{ job_id }}" target="_blank" class="btn btn-report" id="report-btn" style="display:none"
-       data-en="📄 Analysis Report">📄 分析報告</a>
+      >📄 Analysis Report</a>
     <a href="/download/{{ job_id }}" class="btn btn-report" id="dl-report-btn" style="display:none;background:#15803d;"
-       data-en="⬇ Download Report">⬇ 下載報告</a>
+      >⬇ Download Report</a>
     {% endif %}
   </div>
 
@@ -272,7 +268,7 @@
   const JOB_ID = {{ ('"' + job_id + '"') | safe if job_id else 'null' }};
   let timer = null;
   let logOpen = false;
-  let _LANG = localStorage.getItem('circrna_lang') || 'zh';
+  let _LANG = 'en';
 
   /* ── Language switcher ── */
   function switchLang(lang) {
@@ -311,10 +307,10 @@
     if (!el) return;
     el.dataset.key = key;
     const map = {
-      running:   _T('流程執行中…', 'Running…'),
-      queued:    _T('排隊等待中…', 'Queued…'),
-      idle:      _T('流程閒置（未執行）', 'Idle'),
-      completed: _T('✅ 已完成', '✅ Completed'),
+      running:   'Running…',
+      queued:    'Queued…',
+      idle:      'Idle',
+      completed: '✅ Completed',
     };
     el.textContent = map[key] || key;
   }
@@ -324,18 +320,18 @@
     if (!el) return;
     el.dataset.fin = fin; el.dataset.tot = tot; el.dataset.pct = pct;
     el.textContent = tot > 0
-      ? _T(`${fin} / ${tot} 步驟完成（${pct}%）`, `${fin} / ${tot} steps completed (${pct}%)`)
-      : _T('— / — 步驟完成', '— / — steps completed');
+      ? `${fin} / ${tot} steps completed (${pct}%)`
+      : '— / — steps completed';
   }
 
   function copyJobId() {
     if (!JOB_ID) return;
     navigator.clipboard.writeText(JOB_ID).then(() => {
       const btn = document.getElementById('copy-btn');
-      btn.textContent = _T('已複製！', 'Copied!');
+      btn.textContent = 'Copied!';
       btn.classList.add('copied');
       setTimeout(() => {
-        btn.textContent = _T('複製編號', 'Copy ID');
+        btn.textContent = 'Copy ID';
         btn.classList.remove('copied');
       }, 2000);
     });
@@ -370,20 +366,18 @@
       default:        return '<div class="s-icon s-pending"></div>';
     }
   }
-
-  const BADGE_LABEL_ZH = { pending:'等待中', running:'執行中', done:'完成', error:'失敗' };
   const BADGE_LABEL_EN = { pending:'Pending', running:'Running', done:'Done',  error:'Failed' };
 
   function renderStages(stages) {
     if (!stages || !stages.length)
-      return `<div style="color:#94a3b8;font-size:13px">${_T('無法取得進度資訊','Unable to fetch progress')}</div>`;
-    const BL = _LANG === 'en' ? BADGE_LABEL_EN : BADGE_LABEL_ZH;
+      return `<div style="color:#94a3b8;font-size:13px">${'Unable to fetch progress'}</div>`;
+    const BL = BADGE_LABEL_EN;
     return stages.map(s => {
       let count = '';
       if (s.started > 1) {
-        count = `${s.done}/${s.started} ${_T('樣本','samples')}`;
+        count = `${s.done}/${s.started} ${'samples'}`;
       } else if (s.started === 1) {
-        count = s.done >= 1 ? _T('完成','Done') : '';
+        count = s.done >= 1 ? 'Done' : '';
       }
       const dimClass = s.status === 'pending' ? ' pending' : '';
       return `

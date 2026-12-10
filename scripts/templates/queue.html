@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
   <meta http-equiv="Content-Language" content="zh-TW">
-  <title>工作佇列 – CircDEX</title>
+  <title>Job Queue – CircDEX</title>
   <style>
     :root { --primary:#2563eb; --success:#16a34a; --warn:#d97706;
             --error:#dc2626; --border:#e2e8f0; --bg:#f8fafc; --radius:12px;
@@ -109,12 +109,8 @@
     </div>
   </a>
   <nav class="cd-nav">
-    <a href="/" class="cd-nav-link" data-en="← Home">← 返回主頁</a>
+    <a href="/" class="cd-nav-link">← Home</a>
     <div class="cd-nav-sep"></div>
-    <div class="cd-lang-pill">
-      <button class="lang-btn active" data-lang="zh" onclick="switchLang('zh')">中文</button>
-      <button class="lang-btn"        data-lang="en" onclick="switchLang('en')">EN</button>
-    </div>
   </nav>
 </header>
 
@@ -130,19 +126,19 @@
   <div class="stats">
     <div class="stat-box pending">
       <div class="stat-num">{{ n_pending }}</div>
-      <div class="stat-label">⏳ <span data-en="Queued">排隊中</span></div>
+      <div class="stat-label">⏳ <span>Queued</span></div>
     </div>
     <div class="stat-box running">
       <div class="stat-num">{{ n_running }}</div>
-      <div class="stat-label">🔄 <span data-en="Running">執行中</span></div>
+      <div class="stat-label">🔄 <span>Running</span></div>
     </div>
     <div class="stat-box done">
       <div class="stat-num">{{ n_completed }}</div>
-      <div class="stat-label">✅ <span data-en="Completed">已完成</span></div>
+      <div class="stat-label">✅ <span>Completed</span></div>
     </div>
     <div class="stat-box failed">
       <div class="stat-num">{{ n_failed }}</div>
-      <div class="stat-label">❌ <span data-en="Failed">失敗</span></div>
+      <div class="stat-label">❌ <span>Failed</span></div>
     </div>
   </div>
 
@@ -150,7 +146,7 @@
   {% if ext_gse %}
   <div class="ext-banner">
     🔄 <strong>{{ ext_gse }}</strong>
-    <span data-en="is currently running manually (not launched via queue). The next queued job will start automatically when this pipeline finishes.">目前正在手動執行中（非透過佇列啟動）。佇列中的下一個任務將在此 pipeline 完成後自動開始。</span>
+    <span>is currently running manually (not launched via queue). The next queued job will start automatically when this pipeline finishes.</span>
   </div>
   {% endif %}
 
@@ -162,13 +158,13 @@
         <tr>
           <th>#</th>
           <th>Job ID</th>
-          <th data-en="GSE / Project">GSE / 專案</th>
+          <th>GSE / Project</th>
           <th>Email</th>
-          <th data-en="Submitted">送出時間</th>
-          <th data-en="Status">狀態</th>
-          <th data-en="Started">開始</th>
-          <th data-en="Completed">完成</th>
-          <th data-en="Action">操作</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th>Started</th>
+          <th>Completed</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -181,29 +177,29 @@
           <td style="font-size:12px;color:#64748b;">{{ job.submitted_at }}</td>
           <td>
             {% if job.running_externally %}
-              <span class="badge badge-external">🔄 <span data-en="Running manually">手動執行中</span></span>
+              <span class="badge badge-external">🔄 <span>Running manually</span></span>
             {% elif job.status == 'pending' %}
               <span class="badge badge-pending">
-                ⏳ <span data-en="Queued">排隊中</span>
+                ⏳ <span>Queued</span>
                 {% if job.position %}
                   <span class="pos-chip"
-                        data-en="#{{ job.position }}"
-                        data-zh="第 {{ job.position }} 位">第 {{ job.position }} 位</span>
+                       
+                       >#{{ job.position }}</span>
                 {% endif %}
               </span>
             {% elif job.status == 'running' %}
-              <span class="badge badge-running">🔄 <span data-en="Running">執行中</span></span>
+              <span class="badge badge-running">🔄 <span>Running</span></span>
             {% elif job.status == 'completed' %}
-              <span class="badge badge-completed">✅ <span data-en="Done">完成</span></span>
+              <span class="badge badge-completed">✅ <span>Done</span></span>
             {% else %}
-              <span class="badge badge-failed">❌ <span data-en="Failed">失敗</span></span>
+              <span class="badge badge-failed">❌ <span>Failed</span></span>
             {% endif %}
           </td>
           <td style="font-size:12px;color:#64748b;">{{ job.started_at or '—' }}</td>
           <td style="font-size:12px;color:#64748b;">{{ job.completed_at or '—' }}</td>
           <td>
             {% if job.status in ('running', 'completed', 'failed') %}
-            <a class="btn-sm" href="/status/{{ job.id }}" data-en="View">查看進度</a>
+            <a class="btn-sm" href="/status/{{ job.id }}">View</a>
             {% endif %}
           </td>
         </tr>
@@ -213,18 +209,18 @@
     {% else %}
     <div class="empty">
       <p style="font-size:32px;margin-bottom:8px;">🎉</p>
-      <p data-en="The queue is empty — no pending jobs.">佇列是空的，沒有任何工作</p>
+      <p>The queue is empty — no pending jobs.</p>
       <a href="/" style="color:var(--primary);font-size:13px;"
-         data-en="← Submit new analysis">← 送出新分析</a>
+        >← Submit new analysis</a>
     </div>
     {% endif %}
   </div>
 
-  <p class="refresh-note" data-en="Auto-refresh every 15s">每 15 秒自動重新整理</p>
+  <p class="refresh-note">Auto-refresh every 15s</p>
 </div>
 
 <script>
-  let _LANG = localStorage.getItem('circrna_lang') || 'zh';
+  let _LANG = 'en';
 
   function switchLang(lang) {
     if (lang) _LANG = lang;
