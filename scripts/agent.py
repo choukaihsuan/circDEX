@@ -28,7 +28,16 @@ def cmd_run(args: argparse.Namespace) -> None:
     """Full pipeline: metadata → groups → snakemake."""
     ensure_dirs()
 
-    cfg = load_config("config.yaml")
+    # Load the project's OWN snapshot when the web UI passed one (--config
+    # config/projects/{id}.yaml). That snapshot already holds this project's
+    # user-customised parameters AND its data_root-based raw/trimmed/results
+    # paths (built by build_project_config in web_ui.py). Reading it here -- and
+    # launching snakemake against it below -- is what makes a brand-new GSE pick
+    # up the parameters chosen on the web form, instead of whatever the shared,
+    # mutable global config.yaml happened to contain when this queued job ran.
+    # Without --config (legacy CLI use), behaviour is unchanged: global config.yaml.
+    cfg_path = args.config or "config.yaml"
+    cfg = load_config(cfg_path)
 
     # 1. Resolve metadata
     print("\n── Step 1: Metadata ─────────────────────────────────", flush=True)
@@ -39,10 +48,15 @@ def cmd_run(args: argparse.Namespace) -> None:
     )
     print(f"   {len(metadata_df)} samples found", flush=True)
 
-    # 2. Update project_id in config (works for GSE / PRJNA / SRP)
+    # 2. Update project_id in config (works for GSE / PRJNA / SRP).
+    #    When a snapshot was supplied, its raw/trimmed/results paths are already
+    #    the correct data_root-based ones and must NOT be clobbered with the old
+    #    relative "results/{id}" default (that would send this run's output to a
+    #    different directory than the one the report/progress routes read back).
     if args.gse:
         cfg["project_id"] = args.gse
-        cfg["results_dir"] = f"results/{args.gse}"
+        if not args.config:
+            cfg["results_dir"] = f"results/{args.gse}"
     cfg["threads"] = args.cores
 
     # 2b. Auto-detect case/control labels from GEO metadata
@@ -53,11 +67,14 @@ def cmd_run(args: argparse.Namespace) -> None:
     if case_label != existing_case or control_label != existing_control:
         cfg.setdefault("de", {})["tumor_label"]  = case_label
         cfg.setdefault("de", {})["normal_label"]  = control_label
-        print(f"   [detect] case={case_label!r}  control={control_label!r}  → config.yaml updated", flush=True)
+        print(f"   [detect] case={case_label!r}  control={control_label!r}  → config updated", flush=True)
     else:
         print(f"   [detect] case={case_label!r}  control={control_label!r}  (unchanged)", flush=True)
 
-    save_config(cfg)
+    # Write the (possibly label-updated) config back to the SAME file snakemake
+    # will read below -- the project snapshot when --config was given, else the
+    # legacy global config.yaml.
+    save_config(cfg, cfg_path)
 
     # 3. Assign case/control groups
     print("\n── Step 2: Sample grouping ──────────────────────────", flush=True)
@@ -71,11 +88,23 @@ def cmd_run(args: argparse.Namespace) -> None:
 
     # 4. Generate CIRIquant config
     print("\n── Step 3: CIRIquant config ─────────────────────────", flush=True)
-    generate_ciriquant_config(cfg, output=cfg["ciriquant_config"])
+    # The file is shared by every project and holds machine-specific tool paths;
+    # the generator writes a minimal template, so never overwrite an existing one
+    # (use `agent.py setup-ciriquant` to regenerate it deliberately).
+    if Path(cfg["ciriquant_config"]).exists():
+        print(f"   using existing {cfg['ciriquant_config']}", flush=True)
+    else:
+        generate_ciriquant_config(cfg, output=cfg["ciriquant_config"])
 
     # 5. Launch Snakemake
     print("\n── Step 4: Snakemake pipeline ───────────────────────", flush=True)
     extra = []
+    # Launch snakemake against the SAME config file we loaded. The Snakefile's
+    # own `configfile: "config.yaml"` directive is overridden by an explicit
+    # --configfile, so when the web UI passed the project snapshot, snakemake
+    # reads that snapshot (this project's parameters) rather than the global one.
+    if args.config:
+        extra += ["--configfile", cfg_path]
     if args.cluster:
         extra += ["--cluster", args.cluster, "--jobs", str(args.jobs)]
     if args.profile:
@@ -128,6 +157,11 @@ def build_parser() -> argparse.ArgumentParser:
                      help="GEO or SRA accession: GSE113230 / PRJNA808398 / SRP156355")
     src.add_argument("--runinfo", metavar="CSV",    help="Path to NCBI SRA RunInfo.csv")
     run_p.add_argument("--cores",       type=int,  default=8,    help="CPU cores (default: 8)")
+    run_p.add_argument("--config",      metavar="PATH", default=None,
+                       help="Config file to load and launch snakemake with "
+                            "(default: config.yaml). The web UI passes the project's "
+                            "config/projects/{id}.yaml so the queued run uses that "
+                            "project's own saved parameters and paths.")
     run_p.add_argument("--interactive", action="store_true",     help="Manually assign tumor/normal labels")
     run_p.add_argument("--dry-run",     action="store_true",     help="Show Snakemake plan without executing")
     run_p.add_argument("--cluster",     metavar="CMD",           help="Snakemake --cluster submit command")

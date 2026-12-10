@@ -11,8 +11,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import copy
 import html
 import json
+import math
 import os
 import random
 import re
@@ -38,6 +40,7 @@ import sys as _sys
 _sys.path.insert(0, str(Path(__file__).parent))
 
 from utils import disk_gb_resource, is_legacy_biomarker_generation
+import validate_config
 
 from flask import (Flask, abort, jsonify, redirect, render_template,
                    request, session, url_for)
@@ -858,6 +861,152 @@ def _default_config() -> dict:
     return cfg
 
 
+# Shared form -> config parameter parsing (used by /update).
+# Unit test: audit/test_parse_params.py
+_PARAM_SPEC = [
+    ("slop", ("consensus","slop"), "int", (0, None)),
+    ("min_bsj", ("consensus","min_bsj_reads"), "int", (1, None)),
+    ("max_junction_ratio", ("consensus","max_junction_ratio"), "float", (0, None, "excl")),
+    ("qc_bsj_threshold", ("consensus","qc_bsj_threshold"), "int", (0, None)),
+    ("adaptive", ("consensus","adaptive"), "bool", None),
+    ("adaptive_ratio", ("consensus","adaptive_ratio"), "float", (0, 1)),
+    ("min_confidence", ("consensus","min_confidence"), "float", (0, None)),
+    ("anchor", ("tools","ciriquant","anchor"), "int", (1, None)),
+    ("no_gene", ("tools","ciriquant","no_gene"), "bool", None),
+    ("dcc_count_threshold", ("tools","dcc","count_threshold"), "int", (1, None)),
+    ("dcc_replicate_threshold", ("tools","dcc","replicate_threshold"), "int", (1, None)),
+    ("dcc_filter_recommended", ("tools","dcc","filter_recommended"), "bool", None),
+    ("dcc_filter_mito", ("tools","dcc","filter_mito"), "bool", None),
+    ("dcc_end_tol", ("tools","dcc","end_tol"), "int", (0, 9)),
+    ("dcc_min_length", ("tools","dcc","min_length"), "int", (1, None)),
+    ("dcc_max_length", ("tools","dcc","max_length"), "int", (1, None)),
+    ("dcc_threads", ("tools","dcc","threads"), "int", (1, 96)),
+    ("de_method", ("de","method"), "choice", ("edgeR_ciriquant","deseq2","limma")),
+    ("de_sig_by", ("de","de_sig_by"), "choice", ("auto","pvalue","padj","qvalue")),
+    ("fdr", ("de","fdr_cutoff"), "float", (0, 1)),
+    ("log2fc", ("de","log2fc_cutoff"), "float", (0, None)),
+    ("filter_expr_min_count", ("de","filter_expr_min_count"), "int", (1, None)),
+    ("filter_expr_min_total_count", ("de","filter_expr_min_total_count"), "int", (1, None)),
+    ("fsj_concordance_lfc", ("de","fsj_concordance_lfc"), "float", (0, None)),
+    ("deseq2_size_factor_type", ("de","deseq2_size_factor_type"), "choice", ("poscounts","ratio","iterate")),
+    ("paired_design_override", ("de","paired_design_override"), "choice", ("auto","force_paired","force_unpaired")),
+    ("isoform_fdr_cutoff", ("de","isoform_fdr_cutoff"), "float", (0, 1)),
+    ("delta_iui_cutoff", ("de","delta_iui_cutoff"), "float", (0, None)),
+    ("interaction_top_n", ("de","interaction_top_n"), "int", (1, None)),
+    ("encori_clip_exp_num", ("de","encori_clip_exp_num"), "int", (0, None)),
+    ("encori_program_num", ("de","encori_program_num"), "int", (0, None)),
+    ("heatmap_top_n", ("de","heatmap_top_n"), "int", (1, None)),
+    ("sig_cap", ("de","biomarker","sig_cap"), "float", (0, None, "excl")),
+    ("fc_cap", ("de","biomarker","fc_cap"), "float", (0, None, "excl")),
+    ("cross_method_min", ("de","biomarker","cross_method_min"), "int", (1, 3)),
+    ("stability_min_ratio", ("de","biomarker","stability_min_ratio"), "float", (0, 1, "excl")),
+    ("stability_max_candidates", ("de","biomarker","stability_max_candidates"), "int", (1, None)),
+    ("threads", ("threads",), "int", (1, 64)),
+]
+_BIO_COMPONENTS = ("sig","fc","conf","known","mirna","rbp")
+
+def _set_path(d, path, value):
+    for k in path[:-1]:
+        d = d.setdefault(k, {})
+    d[path[-1]] = value
+
+def _coerce_and_check(field, raw, kind, rule):
+    if kind == "choice":
+        v = str(raw).strip()
+        if v not in rule:
+            raise ValueError(f"{field} must be one of {', '.join(rule)}")
+        return v
+    try:
+        v = int(raw) if kind == "int" else float(raw)
+    except (TypeError, ValueError):
+        raise ValueError(f"{field} must be a {'whole number' if kind=='int' else 'number'}")
+    if kind == "float" and not math.isfinite(v):
+        raise ValueError(f"{field} must be a finite number")
+    lo, hi = rule[0], rule[1]
+    excl = len(rule) > 2 and rule[2] == "excl"
+    if lo is not None and (v <= lo if excl else v < lo):
+        raise ValueError(f"{field} must be {'>' if excl else '>='} {lo}")
+    if hi is not None and v > hi:
+        raise ValueError(f"{field} must be <= {hi}")
+    return v
+
+def _parse_params(form):
+    ov = {}
+    getlist = form.getlist if hasattr(form, "getlist") else (lambda k: [form.get(k)] if form.get(k) is not None else [])
+    if ("min_tools" in form) or getlist("tools"):
+        tools = getlist("tools") or ["ciriquant"]
+        _set_path(ov, ("consensus","tools"), tools)
+        try:
+            mt = max(1, int(form.get("min_tools", str(len(tools)))))
+        except (TypeError, ValueError):
+            raise ValueError("min_tools must be a whole number")
+        if mt > max(1, len(tools)):
+            raise ValueError("min_tools cannot exceed the number of selected tools")
+        _set_path(ov, ("consensus","min_tools"), mt)
+    for field, path, kind, rule in _PARAM_SPEC:
+        if kind == "bool":
+            vals = getlist(field)
+            if not vals:
+                continue
+            _set_path(ov, path, str(vals[-1]).strip().lower() in ("1","true","on","yes"))
+            continue
+        raw = form.get(field)
+        if raw is None or str(raw).strip() == "":
+            continue
+        _set_path(ov, path, _coerce_and_check(field, raw, kind, rule))
+    comps = {}
+    for name in _BIO_COMPONENTS:
+        enlist = getlist(f"comp_{name}_enabled")
+        wraw = form.get(f"comp_{name}_weight")
+        if not enlist and (wraw is None or str(wraw).strip() == ""):
+            continue
+        entry = {"enabled": (str(enlist[-1]).strip().lower() in ("1","true","on","yes")) if enlist else True}
+        if wraw is not None and str(wraw).strip() != "":
+            try:
+                w = float(wraw)
+            except ValueError:
+                raise ValueError(f"weight for '{name}' must be a number")
+            if not math.isfinite(w) or w < 0:
+                raise ValueError(f"weight for '{name}' must be >= 0")
+            entry["weight"] = w
+        comps[name] = entry
+    if comps:
+        enabled = {n: e for n, e in comps.items() if e.get("enabled", True)}
+        if not enabled:
+            raise ValueError("at least one biomarker component must be enabled")
+        if all(e.get("weight", 1.0) == 0 for e in enabled.values()):
+            raise ValueError("enabled biomarker components cannot all have weight 0")
+        if set(enabled) == {"known"}:
+            raise ValueError("'known' alone is not a valid biomarker weighting")
+        _set_path(ov, ("de","biomarker","components"), comps)
+    return ov
+
+def _apply_params(cfg, overrides):
+    def _merge(dst, src):
+        for k, v in src.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                _merge(dst[k], v)
+            else:
+                dst[k] = v
+    _merge(cfg, overrides)
+    return cfg
+
+
+def _parse_params_or_400(form):
+    try:
+        return _parse_params(form)
+    except ValueError as exc:
+        abort(400, description=str(exc))
+
+
+def _apply_and_validate(cfg, overrides):
+    _apply_params(cfg, overrides)
+    try:
+        validate_config.validate_and_fill_defaults(copy.deepcopy(cfg))
+    except (validate_config.ConfigError, TypeError) as exc:
+        abort(400, description=str(exc))
+
+
 def build_project_config(project_id: str, source_type: str, threads: int = 8) -> dict:
     """Single choke point for building/loading a project's config -- used by
     all three submit routes (/run_gse, /run_manual, /run_local) instead of
@@ -1426,13 +1575,17 @@ def kill_pipeline() -> None:
 @app.route("/")
 def index():
     cfg = load_config()
-    tools = cfg.get("consensus", {}).get("tools", ["ciriquant", "dcc"])
-    de_method = cfg.get("de", {}).get("method", "deseq2")
+    # The analysis-parameter panel always renders the paper values: config.yaml
+    # is overwritten by every submission, so it only reflects the last project.
+    defaults = _default_config()
+    tools = defaults.get("consensus", {}).get("tools", ["ciriquant", "dcc"])
+    de_method = defaults.get("de", {}).get("method", "edgeR_ciriquant")
     registry = load_registry()
     recent_jobs = list(reversed(list(registry.items())))[:5]
     return render_template(
         "index.html",
         config=cfg,
+        defaults=defaults,
         selected_tools=tools,
         de_method=de_method,
         running=pipeline_is_running(),
@@ -1444,46 +1597,22 @@ def index():
 def update():
     cfg = load_config()
 
-    # circRNA tools
-    tools = request.form.getlist("tools")
-    if not tools:
-        tools = ["ciriquant"]
-    cfg.setdefault("consensus", {})
-    cfg["consensus"]["tools"] = tools
-    cfg["consensus"]["min_tools"] = max(1, int(request.form.get("min_tools", len(tools))))
-
-    # DE method
-    cfg.setdefault("de", {})
-    cfg["de"]["method"] = request.form.get("de_method", "edgeR_ciriquant")
-
-    # Biomarker filter: cross-method requirement and effect-size stability threshold.
-    # Invalid values are rejected (400), never silently replaced by a default.
-    bm_cfg = cfg["de"].setdefault("biomarker", {})
-    cm_raw = request.form.get("cross_method_min", "3")
-    if cm_raw not in ("1", "2", "3"):
-        abort(400, description="cross_method_min must be 1, 2 or 3")
-    bm_cfg["cross_method_min"] = int(cm_raw)
+    # Absent fields keep their current value; invalid values are rejected
+    # (400), never silently replaced by a default.
     try:
-        smr = float(request.form.get("stability_min_ratio", "0.5"))
-    except ValueError:
-        abort(400, description="stability_min_ratio must be a number")
-    if not (0.0 < smr <= 1.0):
-        abort(400, description="stability_min_ratio must be in (0, 1]")
-    bm_cfg["stability_min_ratio"] = smr
+        _apply_params(cfg, _parse_params(request.form))
+    except ValueError as exc:
+        abort(400, description=str(exc))
 
-    # Numeric params
-    cfg["consensus"]["min_bsj_reads"]    = int(request.form.get("min_bsj", 2))
-    cfg["consensus"]["slop"]             = int(request.form.get("slop", 10))
-    cfg["consensus"]["max_junction_ratio"] = float(request.form.get("max_junction_ratio", 1.0))
-    cfg["de"]["fdr_cutoff"]              = float(request.form.get("fdr", 0.05))
-    cfg["de"]["log2fc_cutoff"]           = float(request.form.get("log2fc", 1.0))
-    cfg["threads"]                       = int(request.form.get("threads", 8))
     # This is the one write site that takes a human-typed value directly off
     # a form field, never through fetch_study_title()'s network call -- so it
     # is tagged "manual" unconditionally, regardless of whether the typed
     # text happens to match what a GEO/SRA fetch would have returned.
-    cfg["study_title"]                   = request.form.get("study_title", "").strip()
-    cfg["study_title_source"]            = "manual"
+    # The /update form has no study_title field; writing it unconditionally
+    # blanked the title on every Save.
+    if "study_title" in request.form:
+        cfg["study_title"]        = request.form["study_title"].strip()
+        cfg["study_title_source"] = "manual"
 
     save_project_snapshot(cfg)
 
@@ -1524,6 +1653,8 @@ def run_gse():
     # path-safety check both routes share.
     gse_id = _validate_accession(gse_id)
     gse_id = _validate_project_id(gse_id)
+    # Reject bad parameter values before any state (or network call) happens.
+    overrides = _parse_params_or_400(request.form)
 
     # metadata is now ALWAYS metadata/{gse_id}/library_info.csv -- a pure
     # function of gse_id, computable before anything else runs. "Has this id's
@@ -1586,6 +1717,8 @@ def run_gse():
     # NCBI request would have succeeded.
     _maybe_autofetch_study_title(cfg, gse_id)
 
+    _apply_and_validate(cfg, overrides)
+
     save_project_snapshot(cfg)
 
     user_email = (request.form.get("notify_email", "").strip()
@@ -1617,7 +1750,8 @@ def run_gse():
         assert cfg.get("source_type") == "accession", (
             f"refusing to build an agent.py --gse download command for "
             f"{gse_id!r}: source_type={cfg.get('source_type')!r}, not 'accession'")
-        cmd = [_pipeline_python(), "scripts/agent.py", "--gse", gse_id, "--cores", str(cores)]
+        cmd = [_pipeline_python(), "scripts/agent.py", "--gse", gse_id, "--cores", str(cores),
+               "--config", _configfile_for(gse_id)]
 
     queue_add(job_id, gse_id, cmd, str(log_path), cores, user_email)
     _notify_queued(user_email, gse_id, job_id)
@@ -1631,6 +1765,10 @@ def run_manual():
     project_id = _validate_project_id(request.form.get("project_id", "").strip().upper() or "CUSTOM")
     tumor_label  = request.form.get("tumor_label",  "tumor").strip()  or "tumor"
     normal_label = request.form.get("normal_label", "normal").strip() or "normal"
+    # Validate on a throwaway cfg (build_project_config only reads) so both
+    # per-field and cross-field errors are rejected before metadata is written.
+    overrides = _parse_params_or_400(request.form)
+    _apply_and_validate(build_project_config(project_id, source_type="local", threads=cores), overrides)
 
     # ── Build library_info rows ────────────────────────────────────────────────
     rows: list[dict] = []
@@ -1696,6 +1834,7 @@ def run_manual():
 
     # ── Update config ───────────────────────────────────────────────────────────
     cfg = build_project_config(project_id, source_type="local", threads=cores)
+    _apply_params(cfg, overrides)
     assert cfg["metadata"] == str(proj_lib_path.relative_to(BASE_DIR)), (
         f"build_project_config() derived {cfg['metadata']!r} but the metadata "
         f"file was actually written to {proj_lib_path!r} -- these must agree")
@@ -1803,7 +1942,10 @@ def run_local():
     if not samples:
         return redirect(url_for("index"))
 
+    overrides = _parse_params_or_400(request.form)
+
     cfg     = build_project_config(project_id, source_type="local", threads=cores)
+    _apply_and_validate(cfg, overrides)
     raw_dir = Path(cfg["raw_dir"])
     raw_dir.mkdir(parents=True, exist_ok=True)
 

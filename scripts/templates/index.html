@@ -135,6 +135,35 @@
                           border-radius: 6px; font-size: 14px; transition: border-color 0.1s; }
     .param-group input:focus { outline: none; border-color: var(--primary); }
     .param-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .param-intro { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 2px 0 14px; }
+    .param-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .param-row-head label { margin-bottom: 0; }
+    .param-group select { width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+                          border-radius: 6px; font-size: 14px; background: #fff; }
+    .param-study { font-size: 11px; color: #16a34a; margin-top: 3px; font-weight: 600; }
+    .param-study-inline { font-size: 11px; color: #16a34a; font-weight: 600; }
+    .param-reset { border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+                   border-radius: 6px; width: 24px; height: 24px; line-height: 1; cursor: pointer;
+                   font-size: 13px; flex-shrink: 0; padding: 0; }
+    .param-reset:hover { background: #eef2ff; color: var(--primary); border-color: var(--primary); }
+    .param-bool .switch-lite { display: inline-flex; align-items: center; gap: 6px; font-size: 13px;
+                               font-weight: 500; color: #334155; margin: 2px 0; cursor: pointer; }
+    .param-bool .switch-lite input { width: auto; }
+    .param-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .reset-all-btn { font-size: 12px; color: var(--muted); background: #f8fafc; border: 1px solid var(--border);
+                     border-radius: 6px; padding: 5px 12px; cursor: pointer; font-weight: 600; }
+    .reset-all-btn:hover { background: #eef2ff; color: var(--primary); border-color: var(--primary); }
+    .param-group-head { font-size: 13px; font-weight: 700; color: #334155; margin: 18px 0 8px;
+                        padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .param-group-head:first-child { margin-top: 4px; }
+    .comp-block { margin-top: 18px; }
+    .comp-head { font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 10px;
+                 padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+    .comp-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; flex-wrap: wrap; }
+    .comp-row .comp-name { min-width: 120px; font-size: 13px; font-weight: 600; color: #334155; }
+    .comp-row .switch-lite { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; cursor: pointer; }
+    .comp-row .switch-lite input { width: auto; }
+    .comp-row .comp-w { width: 80px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
 
     /* ── Language Switcher (light context, forms etc.) ── */
     .lang-btn { padding:4px 12px; border:1.5px solid var(--border); border-radius:6px;
@@ -1019,7 +1048,9 @@
       <div id="min-tools-row">
         <label for="min_tools" data-en="Minimum tools required:">最少需要幾個工具支持：</label>
         <input type="number" name="min_tools" id="min_tools"
-               value="{{ config.get('consensus', {}).get('min_tools', 2) }}" min="1" max="2">
+               value="{{ defaults.get('consensus', {}).get('min_tools', 2) }}" min="1" max="2">
+        <button type="button" class="param-reset" title="還原本研究值" onclick="document.getElementById('min_tools').value='2'">↺</button>
+        <span class="param-study-inline" data-en="paper: 2">本研究：2</span>
         <span style="font-size:12px; color:var(--muted)"
               data-en="(2 = both tools required, 1 = either tool suffices)">（2 = 兩工具都支持才算，1 = 任一工具即可）</span>
       </div>
@@ -1047,25 +1078,31 @@
         <span data-en="Biomarker filter">生物標記篩選</span>
       </div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13px;margin-bottom:12px">
-        <label data-en="Cross-method requirement">跨方法要求
-          <select name="cross_method_min">
-            <option value="3" {% if config.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 3 %}selected{% endif %}>三方法皆顯著（預設）</option>
-            <option value="2" {% if config.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 2 %}selected{% endif %}>至少兩方法</option>
-            <option value="1" {% if config.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 1 %}selected{% endif %}>僅主方法</option>
+        <label><span data-en="Cross-method requirement">跨方法要求</span>
+          <select name="cross_method_min" data-param="cross_method_min" data-kind="val">
+            <option value="3" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 3 %}selected{% endif %}>三方法皆顯著（預設）</option>
+            <option value="2" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 2 %}selected{% endif %}>至少兩方法</option>
+            <option value="1" {% if defaults.get('de', {}).get('biomarker', {}).get('cross_method_min', 3) == 1 %}selected{% endif %}>僅主方法</option>
           </select>
+          <button type="button" class="param-reset" title="還原本研究值" data-study="3" onclick="resetParam(this)">↺</button>
+          <span class="param-study-inline" data-en="paper: 3">本研究：3</span>
         </label>
-        <label data-en="Stability threshold (min ratio)">效應量穩定門檻（最小留一比值）
-          <input type="number" name="stability_min_ratio" step="0.05" min="0.05" max="1"
-                 value="{{ config.get('de', {}).get('biomarker', {}).get('stability_min_ratio', 0.5) }}"
+        <label><span data-en="Stability threshold (min ratio)">效應量穩定門檻（最小留一比值）</span>
+          <input type="number" name="stability_min_ratio" data-param="stability_min_ratio" data-kind="val" step="0.05" min="0.05" max="1"
+                 value="{{ defaults.get('de', {}).get('biomarker', {}).get('stability_min_ratio', 0.5) }}"
                  style="width:70px">
+          <button type="button" class="param-reset" title="還原本研究值" data-study="0.5" onclick="resetParam(this)">↺</button>
+          <span class="param-study-inline" data-en="paper: 0.5">本研究：0.5</span>
         </label>
         <span style="font-size:12px;color:#888" data-en="A candidate is unstable if any leave-one-sample-out run flips the sign of log2FC or falls below this fraction of the full-data |log2FC|.">
           留一後符號翻轉或 |log2FC| 低於此比例者判為不穩定。</span>
       </div>
 
       <!-- Primary display method selector -->
-      <div style="font-size:13px;color:#555;margin-bottom:8px;font-weight:600">
+      <div style="font-size:13px;color:#555;margin-bottom:8px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span data-en="Primary display method in report">報告預設顯示方法（主方法）</span>
+        <button type="button" class="param-reset" title="還原本研究值" onclick="resetMethod()">↺</button>
+        <span class="param-study-inline" data-en="paper: edgeR + FSJ">本研究：edgeR + FSJ</span>
       </div>
       <div class="method-grid">
 
@@ -1105,57 +1142,403 @@
     </div>
 
     <!-- ── Step 3: Advanced params ── -->
+    {% set cmp = defaults.get('de', {}).get('biomarker', {}).get('components', {}) %}
     <div class="section">
       <div class="section-title" data-en="Step 3 (Optional)">Step 3（可選）</div>
-      <h2 data-en="Advanced Parameters">進階參數</h2>
-      <div class="advanced-toggle" onclick="toggleAdvanced()">
-        <span id="adv-arrow">▶</span> <span data-en="Expand advanced settings">展開進階設定</span>
-      </div>
-      <div class="advanced-body" id="advanced-body">
-        <div class="param-grid">
+      <h2 data-en="Analysis Parameters">分析參數</h2>
+      <p class="param-intro" data-en="Common parameters are shown below; every value defaults to the one used in the paper. Changes apply to the next analysis you launch (GEO / Manual / Local) and can be saved as the project default.">
+         下方顯示本研究使用值。只有你改動的欄位會套用到接著送出的分析（GEO／Manual／Local）；沒改動的欄位，新專案採用本研究值、既有專案沿用自己的快照設定。</p>
 
+      <div class="param-grid">
           <div class="param-group">
-            <label>min BSJ reads</label>
-            <input type="number" name="min_bsj" min="1" max="20"
-                   value="{{ config.get('consensus', {}).get('min_bsj_reads', 2) }}">
-            <div class="param-hint" data-en="Minimum supporting reads per tool">每個工具最低支持 read 數</div>
+            <div class="param-row-head">
+              <label data-en="CIRIquant anchor length">CIRIquant anchor 長度</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="anchor" data-param="anchor" data-kind="val" min="1"
+                   value="{{ defaults.get('tools', {}).get('ciriquant', {}).get('anchor', 5) }}">
+            <div class="param-study" data-en="paper: 5">本研究：5</div>
+            <div class="param-hint" data-en="Anchor length for BSJ reads (-a)">BSJ reads 的 anchor 長度（-a）</div>
           </div>
-
           <div class="param-group">
-            <label data-en="Coordinate tolerance (bp)">座標容忍度 (bp)</label>
-            <input type="number" name="slop" min="0" max="100"
-                   value="{{ config.get('consensus', {}).get('slop', 10) }}">
+            <div class="param-row-head">
+              <label data-en="DCC min junction count">DCC 最低 junction count</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="dcc_count_threshold" data-param="dcc_count_threshold" data-kind="val" min="1"
+                   value="{{ defaults.get('tools', {}).get('dcc', {}).get('count_threshold', 2) }}">
+            <div class="param-study" data-en="paper: 2">本研究：2</div>
+            <div class="param-hint" data-en="DCC -Nr first value">DCC -Nr 第一參數</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="Significance column">顯著性判定欄位</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="pvalue" onclick="resetParam(this)">↺</button>
+            </div>
+            <select name="de_sig_by" data-param="de_sig_by" data-kind="val">
+                <option value="auto" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'auto' %}selected{% endif %} data-en="auto">auto（自動）</option>
+                <option value="pvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'pvalue' %}selected{% endif %} data-en="pvalue (nominal)">pvalue（名目）</option>
+                <option value="padj" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'padj' %}selected{% endif %} data-en="padj">padj</option>
+                <option value="qvalue" {% if (defaults.get('de', {}).get('de_sig_by', 'pvalue')) == 'qvalue' %}selected{% endif %} data-en="qvalue">qvalue</option>
+            </select>
+            <div class="param-study" data-en="paper: pvalue">本研究：pvalue</div>
+            <div class="param-hint" data-en="Which column decides significance">以哪個欄位判定顯著</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="FDR / p threshold">FDR / p 閾值</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.05" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="fdr" data-param="fdr" data-kind="val" step="0.01" min="0" max="1"
+                   value="{{ defaults.get('de', {}).get('fdr_cutoff', 0.05) }}">
+            <div class="param-study" data-en="paper: 0.05">本研究：0.05</div>
+            <div class="param-hint" data-en="DE significance cutoff (nominal P here)">差異表現顯著性上限（本研究為名目 P）</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="log2FC threshold">log₂FC 閾值</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="1.0" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="log2fc" data-param="log2fc" data-kind="val" step="0.1" min="0"
+                   value="{{ defaults.get('de', {}).get('log2fc_cutoff', 1.0) }}">
+            <div class="param-study" data-en="paper: 1.0">本研究：1.0</div>
+            <div class="param-hint" data-en="Minimum |log2FC|">最小 |log₂FC|</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="Coordinate tolerance (bp)">座標容忍度 (bp)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="10" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="slop" data-param="slop" data-kind="val" min="0"
+                   value="{{ defaults.get('consensus', {}).get('slop', 10) }}">
+            <div class="param-study" data-en="paper: 10">本研究：10</div>
             <div class="param-hint" data-en="Coordinate tolerance between tools">兩工具座標差距容忍值</div>
           </div>
-
           <div class="param-group">
-            <label data-en="FDR threshold">FDR 閾值</label>
-            <input type="number" name="fdr" step="0.01" min="0.01" max="0.2"
-                   value="{{ config.get('de', {}).get('fdr_cutoff', 0.05) }}">
-            <div class="param-hint" data-en="Adjusted p-value cutoff for DE">差異表現 adjusted p-value 上限</div>
+            <div class="param-row-head">
+              <label data-en="max BSJ/FSJ ratio">max BSJ/FSJ ratio</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="1.0" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="max_junction_ratio" data-param="max_junction_ratio" data-kind="val" step="0.1" min="0"
+                   value="{{ defaults.get('consensus', {}).get('max_junction_ratio', 1.0) }}">
+            <div class="param-study" data-en="paper: 1.0">本研究：1.0</div>
+            <div class="param-hint" data-en="Pseudo-circ QC: max BSJ/FSJ ratio">Pseudo-circ QC：BSJ/FSJ 上限</div>
           </div>
+      </div>
 
+      <div class="param-controls">
+        <div class="advanced-toggle" onclick="toggleShowAll()">
+          <span id="showall-arrow">▶</span> <span data-en="Show all parameters">顯示全部參數</span>
+        </div>
+        <button type="button" class="reset-all-btn" onclick="resetAllParams()" data-en="↺ Reset all to paper values">↺ 全部還原本研究值</button>
+      </div>
+
+      <div class="advanced-body" id="showall-body">
+        <h3 class="param-group-head" data-en="Consensus filter">共識過濾（consensus）</h3>
+        <div class="param-grid">
           <div class="param-group">
-            <label data-en="log₂FC threshold">log₂FC 閾值</label>
-            <input type="number" name="log2fc" step="0.1" min="0" max="5"
-                   value="{{ config.get('de', {}).get('log2fc_cutoff', 1.0) }}">
-            <div class="param-hint" data-en="Minimum fold change (log₂) for DE">差異表現最小折數（log₂）</div>
+            <div class="param-row-head">
+              <label data-en="min BSJ reads">min BSJ reads</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="min_bsj" data-param="min_bsj" data-kind="val" min="1"
+                   value="{{ defaults.get('consensus', {}).get('min_bsj_reads', 2) }}">
+            <div class="param-study" data-en="paper: 2">本研究：2</div>
+            <div class="param-hint" data-en="Minimum supporting reads per tool">每個工具最低支持 read 數</div>
           </div>
-
           <div class="param-group">
-            <label>max BSJ/FSJ ratio</label>
-            <input type="number" name="max_junction_ratio" step="0.1" min="0.1" max="10"
-                   value="{{ config.get('consensus', {}).get('max_junction_ratio', 1.0) }}">
-            <div class="param-hint" data-en="Pseudo-circ QC: max BSJ/FSJ ratio (1.0 = exclude if BSJ&gt;FSJ)">Pseudo-circ QC：BSJ/FSJ 上限（1.0 = 排除 BSJ&gt;FSJ）</div>
+            <div class="param-row-head">
+              <label data-en="QC BSJ threshold">QC BSJ 門檻</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="qc_bsj_threshold" data-param="qc_bsj_threshold" data-kind="val" min="0"
+                   value="{{ defaults.get('consensus', {}).get('qc_bsj_threshold', 5) }}">
+            <div class="param-study" data-en="paper: 5">本研究：5</div>
+            <div class="param-hint" data-en="Ratio QC applies below this BSJ count">BSJ 低於此值時才套用比值 QC</div>
           </div>
-
+          <div class="param-group param-bool">
+            <div class="param-row-head">
+              <label data-en="adaptive fallback">adaptive fallback</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+            </div>
+            <label class="switch-lite"><input type="checkbox" name="adaptive" data-param="adaptive" data-kind="bool" {% if defaults.get('consensus', {}).get('adaptive', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
+            <div class="param-study" data-en="paper: on">本研究：開</div>
+            <div class="param-hint" data-en="Fall back to one tool when counts are very unbalanced">偵測數嚴重不平衡時退回單工具</div>
+          </div>
           <div class="param-group">
-            <label data-en="Threads (per job)">Threads（每個 job）</label>
-            <input type="number" name="threads" min="1" max="64"
-                   value="{{ config.get('threads', 8) }}">
-            <div class="param-hint" data-en="CPU cores / sample">CPU 核心數 / sample</div>
+            <div class="param-row-head">
+              <label data-en="adaptive ratio">adaptive ratio</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="adaptive_ratio" data-param="adaptive_ratio" data-kind="val" step="0.05" min="0" max="1"
+                   value="{{ defaults.get('consensus', {}).get('adaptive_ratio', 0.1) }}">
+            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
+            <div class="param-hint" data-en="min/max ratio that triggers adaptive">觸發 adaptive 的 min/max 比值</div>
           </div>
-
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="min confidence">min confidence</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.0" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="min_confidence" data-param="min_confidence" data-kind="val" step="0.05" min="0"
+                   value="{{ defaults.get('consensus', {}).get('min_confidence', 0.0) }}">
+            <div class="param-study" data-en="paper: 0.0">本研究：0.0</div>
+            <div class="param-hint" data-en="Minimum confidence after voting">投票後最低 confidence</div>
+          </div>
+        </div>
+        <h3 class="param-group-head">CIRIquant</h3>
+        <div class="param-grid">
+          <div class="param-group param-bool">
+            <div class="param-row-head">
+              <label data-en="--no-gene (skip gene abundance)">--no-gene（略過 gene abundance）</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="false" onclick="resetParam(this)">↺</button>
+            </div>
+            <label class="switch-lite"><input type="checkbox" name="no_gene" data-param="no_gene" data-kind="bool" {% if defaults.get('tools', {}).get('ciriquant', {}).get('no_gene', False) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
+            <div class="param-study" data-en="paper: off">本研究：關</div>
+            <div class="param-hint" data-en="CIRIquant skips gene abundance">CIRIquant 略過基因表現量化</div>
+          </div>
+        </div>
+        <h3 class="param-group-head">DCC</h3>
+        <div class="param-grid">
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="replicate threshold">replicate threshold</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="1" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="dcc_replicate_threshold" data-param="dcc_replicate_threshold" data-kind="val" min="1"
+                   value="{{ defaults.get('tools', {}).get('dcc', {}).get('replicate_threshold', 1) }}">
+            <div class="param-study" data-en="paper: 1">本研究：1</div>
+            <div class="param-hint" data-en="DCC -Nr second value">DCC -Nr 第二參數</div>
+          </div>
+          <div class="param-group param-bool">
+            <div class="param-row-head">
+              <label data-en="recommended filter (-F)">推薦過濾 (-F)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+            </div>
+            <label class="switch-lite"><input type="checkbox" name="dcc_filter_recommended" data-param="dcc_filter_recommended" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_recommended', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
+            <div class="param-study" data-en="paper: on">本研究：開</div>
+            <div class="param-hint" data-en="DCC recommended filtering">DCC 推薦過濾</div>
+          </div>
+          <div class="param-group param-bool">
+            <div class="param-row-head">
+              <label data-en="exclude mito (-M)">排除粒線體 (-M)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="true" onclick="resetParam(this)">↺</button>
+            </div>
+            <label class="switch-lite"><input type="checkbox" name="dcc_filter_mito" data-param="dcc_filter_mito" data-kind="bool" {% if defaults.get('tools', {}).get('dcc', {}).get('filter_mito', True) %}checked{% endif %}> <span data-en="enable">啟用</span></label>
+            <div class="param-study" data-en="paper: on">本研究：開</div>
+            <div class="param-hint" data-en="Exclude mitochondrial circRNAs">排除粒線體 circRNA</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="end tolerance (-E, bp)">end tolerance (-E, bp)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="dcc_end_tol" data-param="dcc_end_tol" data-kind="val" min="0" max="9"
+                   value="{{ defaults.get('tools', {}).get('dcc', {}).get('end_tol', 5) }}">
+            <div class="param-study" data-en="paper: 5">本研究：5</div>
+            <div class="param-hint" data-en="DCC end tolerance">DCC 末端容忍度</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="min length (-n)">min length (-n)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="30" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="dcc_min_length" data-param="dcc_min_length" data-kind="val" min="1"
+                   value="{{ defaults.get('tools', {}).get('dcc', {}).get('min_length', 30) }}">
+            <div class="param-study" data-en="paper: 30">本研究：30</div>
+            <div class="param-hint" data-en="Minimum circRNA length">最小 circRNA 長度</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="max length (-m)">max length (-m)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="1000000" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="dcc_max_length" data-param="dcc_max_length" data-kind="val" min="1"
+                   value="{{ defaults.get('tools', {}).get('dcc', {}).get('max_length', 1000000) }}">
+            <div class="param-study" data-en="paper: 1000000">本研究：1000000</div>
+            <div class="param-hint" data-en="Maximum circRNA length">最大 circRNA 長度</div>
+          </div>
+        </div>
+        <h3 class="param-group-head" data-en="Differential expression">差異表現（DE）</h3>
+        <div class="param-grid">
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="filterByExpr min.count">filterByExpr min.count</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="filter_expr_min_count" data-param="filter_expr_min_count" data-kind="val" min="1"
+                   value="{{ defaults.get('de', {}).get('filter_expr_min_count', 5) }}">
+            <div class="param-study" data-en="paper: 5">本研究：5</div>
+            <div class="param-hint" data-en="edgeR filterByExpr min.count">edgeR filterByExpr min.count</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="filterByExpr min.total.count">filterByExpr min.total.count</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="15" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="filter_expr_min_total_count" data-param="filter_expr_min_total_count" data-kind="val" min="1"
+                   value="{{ defaults.get('de', {}).get('filter_expr_min_total_count', 15) }}">
+            <div class="param-study" data-en="paper: 15">本研究：15</div>
+            <div class="param-hint" data-en="edgeR filterByExpr min.total.count">edgeR filterByExpr min.total.count</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="FSJ concordance |logFC|">FSJ concordance |logFC|</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.0" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="fsj_concordance_lfc" data-param="fsj_concordance_lfc" data-kind="val" step="0.1" min="0"
+                   value="{{ defaults.get('de', {}).get('fsj_concordance_lfc', 0.0) }}">
+            <div class="param-study" data-en="paper: 0.0">本研究：0.0</div>
+            <div class="param-hint" data-en="Min |logFC_fsj| for Type II concordance">Type II concordance 最小 |logFC_fsj|</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="DESeq2 sizeFactor type">DESeq2 sizeFactor type</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="poscounts" onclick="resetParam(this)">↺</button>
+            </div>
+            <select name="deseq2_size_factor_type" data-param="deseq2_size_factor_type" data-kind="val">
+                <option value="poscounts" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'poscounts' %}selected{% endif %} data-en="poscounts">poscounts</option>
+                <option value="ratio" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'ratio' %}selected{% endif %} data-en="ratio">ratio</option>
+                <option value="iterate" {% if (defaults.get('de', {}).get('deseq2_size_factor_type', 'poscounts')) == 'iterate' %}selected{% endif %} data-en="iterate">iterate</option>
+            </select>
+            <div class="param-study" data-en="paper: poscounts">本研究：poscounts</div>
+            <div class="param-hint" data-en="DESeq2 estimateSizeFactors type">DESeq2 estimateSizeFactors type</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="Paired design">配對設計</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="auto" onclick="resetParam(this)">↺</button>
+            </div>
+            <select name="paired_design_override" data-param="paired_design_override" data-kind="val">
+                <option value="auto" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'auto' %}selected{% endif %} data-en="auto (detect patient_id)">auto（偵測 patient_id）</option>
+                <option value="force_paired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_paired' %}selected{% endif %} data-en="force paired">強制配對</option>
+                <option value="force_unpaired" {% if (defaults.get('de', {}).get('paired_design_override', 'auto')) == 'force_unpaired' %}selected{% endif %} data-en="force unpaired">強制非配對</option>
+            </select>
+            <div class="param-study" data-en="paper: auto">本研究：auto</div>
+            <div class="param-hint" data-en="Paired design detection">配對設計偵測</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="isoform FDR">isoform FDR</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="isoform_fdr_cutoff" data-param="isoform_fdr_cutoff" data-kind="val" step="0.05" min="0" max="1"
+                   value="{{ defaults.get('de', {}).get('isoform_fdr_cutoff', 0.1) }}">
+            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
+            <div class="param-hint" data-en="Within-gene FDR for isoform switching">isoform switching within-gene FDR</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="min |delta IUI|">min |ΔIUI|</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="0.1" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="delta_iui_cutoff" data-param="delta_iui_cutoff" data-kind="val" step="0.05" min="0"
+                   value="{{ defaults.get('de', {}).get('delta_iui_cutoff', 0.1) }}">
+            <div class="param-study" data-en="paper: 0.1">本研究：0.1</div>
+            <div class="param-hint" data-en="Min |delta IUI| for isoform switching">isoform switching 最小 |ΔIUI|</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="interaction top-N">interaction top-N</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="50" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="interaction_top_n" data-param="interaction_top_n" data-kind="val" min="1"
+                   value="{{ defaults.get('de', {}).get('interaction_top_n', 50) }}">
+            <div class="param-study" data-en="paper: 50">本研究：50</div>
+            <div class="param-hint" data-en="Per method, top-N up/down queried for interactions">每方法取 top-N up/down 查交互作用</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="ENCORI min CLIP exp">ENCORI min CLIP exp</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="1" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="encori_clip_exp_num" data-param="encori_clip_exp_num" data-kind="val" min="0"
+                   value="{{ defaults.get('de', {}).get('encori_clip_exp_num', 1) }}">
+            <div class="param-study" data-en="paper: 1">本研究：1</div>
+            <div class="param-hint" data-en="ENCORI minimum CLIP experiments">ENCORI 最低 CLIP 實驗數</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="ENCORI min programs">ENCORI min programs</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="2" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="encori_program_num" data-param="encori_program_num" data-kind="val" min="0"
+                   value="{{ defaults.get('de', {}).get('encori_program_num', 2) }}">
+            <div class="param-study" data-en="paper: 2">本研究：2</div>
+            <div class="param-hint" data-en="ENCORI minimum prediction programmes">ENCORI 最低預測程式數</div>
+          </div>
+        </div>
+        <h3 class="param-group-head" data-en="Biomarker scoring">生物標記評分</h3>
+        <div class="param-grid">
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="sig cap (-log10 p)">sig cap (−log₁₀ p)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="10" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="sig_cap" data-param="sig_cap" data-kind="val" step="1" min="1"
+                   value="{{ defaults.get('de', {}).get('biomarker', {}).get('sig_cap', 10) }}">
+            <div class="param-study" data-en="paper: 10">本研究：10</div>
+            <div class="param-hint" data-en="Cap on -log10(p) in significance component">顯著性分量的上限</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="fc cap (|log2FC|)">fc cap (|log₂FC|)</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="5" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="fc_cap" data-param="fc_cap" data-kind="val" step="1" min="1"
+                   value="{{ defaults.get('de', {}).get('biomarker', {}).get('fc_cap', 5) }}">
+            <div class="param-study" data-en="paper: 5">本研究：5</div>
+            <div class="param-hint" data-en="Cap on |log2FC| in fold-change component">倍數分量的上限</div>
+          </div>
+          <div class="param-group">
+            <div class="param-row-head">
+              <label data-en="LOO max candidates">LOO max candidates</label>
+              <button type="button" class="param-reset" title="還原本研究值" data-study="500" onclick="resetParam(this)">↺</button>
+            </div>
+            <input type="number" name="stability_max_candidates" data-param="stability_max_candidates" data-kind="val" min="1"
+                   value="{{ defaults.get('de', {}).get('biomarker', {}).get('stability_max_candidates', 500) }}">
+            <div class="param-study" data-en="paper: 500">本研究：500</div>
+            <div class="param-hint" data-en="Max candidates tested in LOO stability">留一穩定性最多測試候選數</div>
+          </div>
+        </div>
+        <div class="comp-block">
+          <div class="comp-head" data-en="Six biomarker components (enable + weight; at least one enabled, not 'known' alone)">六個生物標記分量（啟用 + 權重；至少一個啟用，不可只留 known）</div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="Significance">顯著性</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="sig" data-ck="enabled" {% if cmp.get('sig', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="sig" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('sig', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="Fold change">倍數變化</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="fc" data-ck="enabled" {% if cmp.get('fc', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="fc" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('fc', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="Confidence">可信度</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="conf" data-ck="enabled" {% if cmp.get('conf', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="conf" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('conf', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="Known circRNA">已知 circRNA</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="known" data-ck="enabled" {% if cmp.get('known', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="known" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('known', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="miRNA interaction">miRNA 交互</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="mirna" data-ck="enabled" {% if cmp.get('mirna', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="mirna" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('mirna', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
+            <div class="comp-row">
+              <span class="comp-name" data-en="RBP interaction">RBP 交互</span>
+              <label class="switch-lite"><input type="checkbox" data-comp="rbp" data-ck="enabled" {% if cmp.get('rbp', {}).get('enabled', True) %}checked{% endif %}> <span data-en="on">啟用</span></label>
+              <input type="number" class="comp-w" data-comp="rbp" data-ck="weight" step="0.1" min="0" value="{{ cmp.get('rbp', {}).get('weight', 1.0) }}">
+              <button type="button" class="param-reset" title="還原本研究值" onclick="resetComp(this)">↺</button>
+            </div>
         </div>
       </div>
     </div>
@@ -1230,9 +1613,221 @@
     arrow.textContent = open ? '▼' : '▶';
   }
 
+  // ── Parameter panel: show-all toggle, reset, collect/inject ──────────────
+  function toggleShowAll() {
+    const body  = document.getElementById('showall-body');
+    const arrow = document.getElementById('showall-arrow');
+    const open  = body.classList.toggle('open');
+    arrow.textContent = open ? '▼' : '▶';
+  }
+
+  function resetParam(btn) {
+    const g = btn.closest('.param-group') || btn.closest('label') || btn.parentElement;
+    const ctrl = g ? g.querySelector('[data-param]') : null;
+    const s = btn.dataset.study;
+    if (!ctrl || s === undefined) return;
+    if (ctrl.type === 'checkbox') ctrl.checked = (s === 'true');
+    else ctrl.value = s;
+  }
+
+  function resetComp(btn) {
+    const row = btn.closest('.comp-row');
+    if (!row) return;
+    const en = row.querySelector('[data-ck="enabled"]');
+    const w  = row.querySelector('[data-ck="weight"]');
+    if (en) en.checked = true;
+    if (w)  w.value = '1.0';
+  }
+
+  function resetMethod() {
+    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+    const r = document.querySelector('input[name="de_method"][value="edgeR_ciriquant"]');
+    if (r) { r.checked = true; const card = r.closest('.method-card'); if (card) card.classList.add('selected'); }
+  }
+
+  function resetAllParams() {
+    document.querySelectorAll('.param-reset[data-study]').forEach(b => resetParam(b));
+    document.querySelectorAll('.comp-row').forEach(row => {
+      const en = row.querySelector('[data-ck="enabled"]');
+      const w  = row.querySelector('[data-ck="weight"]');
+      if (en) en.checked = true;
+      if (w)  w.value = '1.0';
+    });
+    const mt = document.getElementById('min_tools'); if (mt) mt.value = '2';
+    resetMethod();
+  }
+
+  // Baseline of every parameter as the page first rendered (the GLOBAL config).
+  // collectParams() injects ONLY the fields the user actually changed, so a
+  // launch overrides just those on top of the target project's own snapshot --
+  // untouched fields keep the project's saved values (never clobbered by the
+  // globally-displayed defaults).
+  var _paramBaseline = null;
+  var _COMP_KEYS = ['sig','fc','conf','known','mirna','rbp'];
+
+  function _readComp(upd, n) {
+    const en = upd.querySelector('[data-comp="' + n + '"][data-ck="enabled"]');
+    const w  = upd.querySelector('[data-comp="' + n + '"][data-ck="weight"]');
+    return { enabled: en ? en.checked : true, weight: w ? (w.value || '').trim() : '' };
+  }
+
+  function captureParamBaseline() {
+    const upd = document.querySelector('form[action="/update"]');
+    if (!upd) return;
+    const b = { params: {}, bools: {}, comps: {}, tools: [], min_tools: '', de_method: '' };
+    upd.querySelectorAll('[data-param]').forEach(el => {
+      if (el.dataset.kind === 'bool') b.bools[el.dataset.param] = el.checked;
+      else b.params[el.dataset.param] = (el.value || '').trim();
+    });
+    _COMP_KEYS.forEach(n => { b.comps[n] = _readComp(upd, n); });
+    b.tools = [...upd.querySelectorAll('input[name="tools"]:checked')].map(e => e.value).sort();
+    const mt = document.getElementById('min_tools');
+    b.min_tools = mt ? (mt.value || '').trim() : '';
+    const dem = upd.querySelector('input[name="de_method"]:checked');
+    b.de_method = dem ? dem.value : '';
+    _paramBaseline = b;
+  }
+
+  // Collect ONLY changed parameters. Booleans are emitted explicitly as
+  // "true"/"false" (an unchecked box otherwise sends nothing). tools+min_tools
+  // and the six biomarker components are each treated as ONE group: if any
+  // member changed, the whole group is sent so the backend never sees a partial
+  // set. `threads` is never collected -- the per-launch "cores" field controls it.
+  function collectParams() {
+    const out = [];
+    const upd = document.querySelector('form[action="/update"]');
+    if (!upd || !_paramBaseline) return out;   // no baseline -> send nothing (safe)
+    const B = _paramBaseline;
+    upd.querySelectorAll('[data-param]').forEach(el => {
+      const name = el.dataset.param;
+      if (el.dataset.kind === 'bool') {
+        if (el.checked !== B.bools[name]) out.push([name, el.checked ? 'true' : 'false']);
+      } else {
+        const v = (el.value || '').trim();
+        if (v !== '' && v !== B.params[name]) out.push([name, v]);
+      }
+    });
+    // tools + min_tools group
+    const curTools = [...upd.querySelectorAll('input[name="tools"]:checked')].map(e => e.value).sort();
+    const mtEl = document.getElementById('min_tools');
+    const curMt = mtEl ? (mtEl.value || '').trim() : '';
+    if (curTools.join(',') !== B.tools.join(',') || curMt !== B.min_tools) {
+      curTools.forEach(t => out.push(['tools', t]));
+      if (curMt !== '') out.push(['min_tools', curMt]);
+    }
+    // de_method
+    const dem = upd.querySelector('input[name="de_method"]:checked');
+    if (dem && dem.value !== B.de_method) out.push(['de_method', dem.value]);
+    // six components group
+    let compChanged = false;
+    _COMP_KEYS.forEach(n => {
+      const c = _readComp(upd, n);
+      if (c.enabled !== B.comps[n].enabled || c.weight !== B.comps[n].weight) compChanged = true;
+    });
+    if (compChanged) {
+      _COMP_KEYS.forEach(n => {
+        const en = upd.querySelector('[data-comp="' + n + '"][data-ck="enabled"]');
+        const w  = upd.querySelector('[data-comp="' + n + '"][data-ck="weight"]');
+        if (en) out.push(['comp_' + n + '_enabled', en.checked ? 'true' : 'false']);
+        if (w && (w.value || '').trim() !== '') out.push(['comp_' + n + '_weight', w.value.trim()]);
+      });
+    }
+    return out;
+  }
+
+  function _addHidden(form, name, value) {
+    const i = document.createElement('input');
+    i.type = 'hidden';
+    i.className = 'param-injected';
+    i.name = name;
+    i.value = value;
+    form.appendChild(i);
+  }
+
+  function injectParams(form) {
+    if (!form) return;
+    form.querySelectorAll('input.param-injected').forEach(e => e.remove());
+    collectParams().forEach(([name, value]) => _addHidden(form, name, value));
+  }
+
+  // The /update ("Save settings" / "Save & Run") form shares the panel, which
+  // now shows the PAPER defaults. A plain submit would therefore send every
+  // field as the paper value and overwrite the project with defaults. So we
+  // apply the same change-only rule as a launch: unchanged controls are
+  // DISABLED (a disabled field is not submitted, and the backend keeps any
+  // field it doesn't receive), and only changed booleans/components are sent as
+  // explicit hidden inputs. No change -> nothing submitted -> config untouched.
+  function prepUpdateSubmit(form) {
+    if (!form) return;
+    form.querySelectorAll('input.param-injected').forEach(e => e.remove());
+    if (!_paramBaseline) return;   // no baseline -> leave native submit as-is
+    const B = _paramBaseline;
+    // scalar + boolean data-param controls
+    form.querySelectorAll('[data-param]').forEach(el => {
+      const name = el.dataset.param;
+      if (el.dataset.kind === 'bool') {
+        el.disabled = true;                              // never submit the raw checkbox
+        if (el.checked !== B.bools[name]) _addHidden(form, name, el.checked ? 'true' : 'false');
+      } else {
+        if ((el.value || '').trim() === B.params[name]) el.disabled = true;   // unchanged -> drop
+      }
+    });
+    // tools + min_tools group: drop entirely if unchanged
+    const toolBoxes = [...form.querySelectorAll('input[name="tools"]')];
+    const curTools = toolBoxes.filter(e => e.checked).map(e => e.value).sort();
+    const mtEl = document.getElementById('min_tools');
+    const curMt = mtEl ? (mtEl.value || '').trim() : '';
+    if (curTools.join(',') === B.tools.join(',') && curMt === B.min_tools) {
+      toolBoxes.forEach(e => e.disabled = true);
+      if (mtEl) mtEl.disabled = true;
+    }
+    // de_method: drop if unchanged
+    const demChecked = form.querySelector('input[name="de_method"]:checked');
+    if (demChecked && demChecked.value === B.de_method) {
+      form.querySelectorAll('input[name="de_method"]').forEach(e => e.disabled = true);
+    }
+    // six components (no native name): send all six only if the group changed
+    let compChanged = false;
+    _COMP_KEYS.forEach(n => {
+      const c = _readComp(form, n);
+      if (c.enabled !== B.comps[n].enabled || c.weight !== B.comps[n].weight) compChanged = true;
+    });
+    if (compChanged) {
+      _COMP_KEYS.forEach(n => {
+        const en = form.querySelector('[data-comp="' + n + '"][data-ck="enabled"]');
+        const w  = form.querySelector('[data-comp="' + n + '"][data-ck="weight"]');
+        if (en) _addHidden(form, 'comp_' + n + '_enabled', en.checked ? 'true' : 'false');
+        if (w && (w.value || '').trim() !== '') _addHidden(form, 'comp_' + n + '_weight', w.value.trim());
+      });
+    }
+  }
+
   // ── Init ─────────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
     updateConsensusUI();
+
+    // Carry analysis parameters from the /update panel into each GEO/Manual
+    // launch submission (Local is handled inside submitLocal()).
+    document.querySelectorAll('form[action="/run_gse"], form[action="/run_manual"]').forEach(f => {
+      f.addEventListener('submit', () => injectParams(f));
+    });
+    document.querySelectorAll('form[action="/update"]').forEach(f => {
+      f.addEventListener('submit', () => prepUpdateSubmit(f));
+    });
+
+    // Record the as-rendered parameter values so launches inject only changes.
+    captureParamBaseline();
+
+    // If the page is restored from the bfcache (browser Back button) after a
+    // /update submit, re-enable any controls prepUpdateSubmit() had disabled so
+    // they are editable again, and drop any leftover injected hidden inputs.
+    window.addEventListener('pageshow', () => {
+      const u = document.querySelector('form[action="/update"]');
+      if (!u) return;
+      u.querySelectorAll('[data-param][disabled], input[name="tools"][disabled], input[name="de_method"][disabled]').forEach(e => { e.disabled = false; });
+      const mt = document.getElementById('min_tools'); if (mt) mt.disabled = false;
+      u.querySelectorAll('input.param-injected').forEach(e => e.remove());
+    });
 
     // Prevent double-toggle: label click changes checkbox, then our handler runs
     document.querySelectorAll('.tool-card').forEach(card => {
@@ -1320,6 +1915,7 @@
     document.getElementById('lf-normal-label').value = document.getElementById('local-normal-label').value.trim() || 'normal';
     document.getElementById('lf-cores').value        = document.getElementById('local-cores').value;
     document.getElementById('lf-notify-email').value = document.getElementById('local-notify-email').value.trim();
+    injectParams(document.getElementById('local-form'));
     document.getElementById('local-form').submit();
   }
 
