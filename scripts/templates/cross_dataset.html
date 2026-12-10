@@ -159,29 +159,29 @@
   <!-- ── Stat cards ── -->
   <div class="stat-row">
     <div class="stat-card">
-      <div class="stat-val">{{ total_datasets }}</div>
+      <div class="stat-val" id="sc-datasets">{{ total_datasets }}</div>
       <div class="stat-lbl" data-en="Datasets analyzed">已分析資料集</div>
     </div>
     <div class="stat-card">
-      <div class="stat-val">{{ total_recurrent }}</div>
+      <div class="stat-val" id="sc-recurrent">{{ total_recurrent }}</div>
       <div class="stat-lbl" data-en="Recurrent circRNAs (≥2 datasets)">跨 2+ 資料集重現</div>
     </div>
     <div class="stat-card">
       {%- set n3 = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.n_datasets >= 3 %}{% set n3.count = n3.count + 1 %}{% endif %}{% endfor %}
-      <div class="stat-val">{{ n3.count }}</div>
+      <div class="stat-val" id="sc-highconf">{{ n3.count }}</div>
       <div class="stat-lbl" data-en="High-confidence (≥3 datasets)">高可信 (≥3 資料集)</div>
     </div>
     <div class="stat-card">
       {%- set ncons = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.direction != 'mixed' %}{% set ncons.count = ncons.count + 1 %}{% endif %}{% endfor %}
-      <div class="stat-val">{{ ncons.count }}</div>
+      <div class="stat-val" id="sc-consistent">{{ ncons.count }}</div>
       <div class="stat-lbl" data-en="Consistent direction">方向一致</div>
     </div>
     <div class="stat-card">
       {%- set nkn = namespace(count=0) -%}
       {%- for r in recurrent %}{% if r.circbase_id != 'novel' %}{% set nkn.count = nkn.count + 1 %}{% endif %}{% endfor %}
-      <div class="stat-val">{{ nkn.count }}</div>
+      <div class="stat-val" id="sc-circbase">{{ nkn.count }}</div>
       <div class="stat-lbl" data-en="In circBase">已收錄 circBase</div>
     </div>
   </div>
@@ -195,6 +195,7 @@
     <table class="ds-table">
       <thead>
         <tr>
+          <th style="width:34px;text-align:center" title="勾選要納入 UpSet 的資料集"><input type="checkbox" id="ds-check-all" checked onclick="upsetToggleAllFromHeader(this)"></th>
           <th data-en="Dataset">資料集</th>
           <th data-en="Cancer Type">癌症類型</th>
           <th data-en="Organ">器官</th>
@@ -206,10 +207,15 @@
         </tr>
       </thead>
       <tbody>
+        {# NOT_IN_PAPER = 全部 20 − 15 個 pan-cancer；與 JS 的 UPSET_PRESET15 互補，改動時兩邊一起改 #}
+        {% set NOT_IN_PAPER = ['GSE58135', 'GSE192410', 'GSE192849', 'GSE229705', 'GSE323364'] %}
         {% for gse_id in dataset_order %}
         {% set res = datasets[gse_id] %}
         {% set meta = dataset_meta.get(gse_id, {}) %}
         <tr>
+          <td style="text-align:center">
+            <input type="checkbox" class="ds-check" value="{{ gse_id }}" checked onchange="onDatasetToggle()">
+          </td>
           <td>
             <strong>{{ gse_id }}</strong>
             {% if res.is_legacy_generation %}
@@ -217,6 +223,9 @@
                   title="此報告由 2026-08 世代的產生器產生，與其餘報告不可直接比較"
                   data-title-en="This report was built by the 2026-08 generation of the generator; not directly comparable to the others"
                   data-en="⚠ legacy">⚠ 舊世代</span>
+            {% endif %}
+            {% if gse_id in NOT_IN_PAPER %}
+            <span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:9px;font-size:10px;font-weight:600;background:#fde8e8;color:#b02a2a;vertical-align:middle" title="不在論文的 15 個 pan-cancer 資料集內" data-en="not in paper">未進論文</span>
             {% endif %}
           </td>
           <td>
@@ -269,6 +278,18 @@
       <b data-en="How to read:">如何閱讀：</b>
       <span data-en="Each bar = one group of circRNAs sharing the same combination of datasets. Bar height = circRNA count. Dots below show which datasets are in that combination (connected dots = all involved). Left labels show cancer type and total significant circRNA count. Hover over bars for details.">
         每個直條代表一組具有相同「資料集組合」的 circRNA；直條高度 = circRNA 數量。下方點陣顯示哪些資料集參與（有連線的藍點 = 這些資料集共同擁有）。左側標籤為癌症類型及顯著 circRNA 總數。滑鼠懸停直條可看詳細組合。
+      </span>
+    </div>
+    <!-- Dataset selection controls (drives the UpSet plot) -->
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <span style="font-size:11.5px;color:#64748b" data-en="Datasets in plot:">UpSet 納入：</span>
+      <button class="btn-sm" onclick="upsetSelectAll()" data-en="All">全選</button>
+      <button class="btn-sm" onclick="upsetSelectNone()" data-en="None">全不選</button>
+      <button class="btn-sm" onclick="upsetSelectPreset()" data-en="15 pan-cancer (paper)">15 個 pan-cancer（論文）</button>
+      <span style="font-size:11.5px;color:#334155;margin-left:4px">
+        <span data-en="Selected:">已選</span>
+        <strong id="upset-sel-count">—</strong>
+        <span data-en="datasets">個</span>
       </span>
     </div>
     <!-- Sort mode toggle -->
@@ -486,6 +507,7 @@ function _drawHeatmap(dsNames, circIds, geneNames, cbIds, matrixRows) {
   const n = circIds.length;
   const el = document.getElementById('cross-heatmap');
   if (n === 0) { if (el) el.innerHTML = '<p style="color:#94a3b8;font-size:13px;padding:20px 0">此範圍內沒有跨資料集重現的 circRNA。</p>'; return; }
+  if (el && !el.querySelector('.plot-container')) el.innerHTML = '';
 
   const ylbls = circIds.map((id, i) => {
     const g = geneNames[i];
@@ -570,14 +592,12 @@ function _drawHeatmap(dsNames, circIds, geneNames, cbIds, matrixRows) {
 
 // Rebuild the heatmap scoped to a subset of datasets (organ/cancer-type comparison).
 // Recomputes which pooled circ_ids are recurrent (>=2 non-null) within just those columns.
-function _updateHeatmapForOrgan(organ) {
+// Draw the heatmap restricted to an explicit set of dataset IDs (column subset).
+function _updateHeatmapForDatasets(dsIds) {
   if (!HEATMAP || !HEATMAP.circ_ids.length) return;
-  if (!organ) {
-    _drawHeatmap(HEATMAP.datasets, HEATMAP.circ_ids, HEATMAP.gene_names, HEATMAP.cb_ids, HEATMAP.matrix);
-    return;
-  }
-  const dsIds = ORGAN_GROUPS[organ] || [];
   const colIdx = dsIds.map(id => HEATMAP.datasets.indexOf(id)).filter(i => i >= 0);
+  const keptDs = colIdx.map(i => HEATMAP.datasets[i]);
+  if (!keptDs.length) { _drawHeatmap([], [], [], [], []); return; }
   const circIds = [], geneNames = [], cbIds = [], rows = [];
   HEATMAP.matrix.forEach((row, i) => {
     const sub = colIdx.map(ci => row[ci]);
@@ -589,7 +609,17 @@ function _updateHeatmapForOrgan(organ) {
       rows.push(sub);
     }
   });
-  _drawHeatmap(dsIds, circIds, geneNames, cbIds, rows);
+  _drawHeatmap(keptDs, circIds, geneNames, cbIds, rows);
+}
+
+// Dataset scope = checkbox selection, further narrowed by the organ filter.
+function _updateHeatmapForOrgan(organ) {
+  if (!HEATMAP || !HEATMAP.circ_ids.length) return;
+  const sel = (typeof _upsetSelected !== 'undefined' && _upsetSelected)
+    ? HEATMAP.datasets.filter(d => _upsetSelected.has(d))
+    : HEATMAP.datasets.slice();
+  const dsIds = organ ? sel.filter(d => (ORGAN_GROUPS[organ] || []).includes(d)) : sel;
+  _updateHeatmapForDatasets(dsIds);
 }
 
 if (HEATMAP && window.Plotly) {
@@ -598,6 +628,95 @@ if (HEATMAP && window.Plotly) {
 
 // ── UpSet plot ────────────────────────────────────────────────────────────────
 let _upsetMode = 'degree';  // 'degree' | 'count'
+
+// ── Dataset selection for the UpSet plot (client-side, exact recompute) ──────
+const UPSET_PRESET15 = ['GSE108735','GSE113230','GSE121842','GSE130078','GSE133998','GSE136569','GSE143797','GSE148036','GSE171011','GSE221107','GSE248612','GSE77509','GSE97239','PRJNA553289','SRP156355'];
+let _upsetSelected = new Set((UPSET_DATA && UPSET_DATA.sets) ? UPSET_DATA.sets : []);
+
+// 給定完整交集清單與勾選的資料集，回傳「只用這些資料集」時的交集清單（精確）
+function _recomputeIntersections(intersections, selected) {
+  const acc = {};
+  for (const it of intersections) {
+    const combo = it.combo.filter(g => selected.has(g));
+    if (!combo.length) continue;
+    const key = combo.slice().sort().join('|');
+    if (!acc[key]) acc[key] = { combo: combo, count: 0 };
+    acc[key].count += it.count;
+  }
+  return Object.values(acc);
+}
+
+function getFilteredUpsetData() {
+  const D = UPSET_DATA, sel = _upsetSelected;
+  return {
+    sets: D.sets.filter(g => sel.has(g)),
+    set_sizes: D.set_sizes,
+    intersections: _recomputeIntersections(D.intersections, sel),
+    labels: D.labels, labels_en: D.labels_en,
+  };
+}
+
+function _updateSelCount() {
+  const el = document.getElementById('upset-sel-count');
+  if (el) el.textContent = _upsetSelected.size;
+}
+
+function _syncDatasetChecks() {
+  document.querySelectorAll('.ds-check').forEach(cb => { cb.checked = _upsetSelected.has(cb.value); });
+  const all = document.getElementById('ds-check-all');
+  if (all) {
+    const total = (UPSET_DATA && UPSET_DATA.sets) ? UPSET_DATA.sets.length : 0;
+    all.checked = total > 0 && _upsetSelected.size === total;
+  }
+}
+
+function _redrawUpset() {
+  _updateSelCount(); _syncDatasetChecks();
+  if (window.Plotly) { try { drawUpset(); } catch (e) { console.error('drawUpset:', e); } }
+  try { if (typeof filterTable === 'function') filterTable(); } catch (e) { console.error('filterTable:', e); }
+}
+
+function onDatasetToggle() {
+  const sel = new Set();
+  document.querySelectorAll('.ds-check').forEach(cb => { if (cb.checked) sel.add(cb.value); });
+  _upsetSelected = sel; _redrawUpset();
+}
+function _applyUpsetSelection(ids) { _upsetSelected = new Set(ids); _redrawUpset(); }
+function upsetSelectAll()  { _applyUpsetSelection((UPSET_DATA && UPSET_DATA.sets) ? UPSET_DATA.sets : []); }
+function upsetSelectNone() { _applyUpsetSelection([]); }
+function upsetSelectPreset() {
+  const have = new Set((UPSET_DATA && UPSET_DATA.sets) ? UPSET_DATA.sets : []);
+  _applyUpsetSelection(UPSET_PRESET15.filter(g => have.has(g)));
+}
+function upsetToggleAllFromHeader(cb) { cb.checked ? upsetSelectAll() : upsetSelectNone(); }
+
+// ── 統計卡跟著勾選子集重算（前端、精確）──
+function _updateStatCards() {
+  const sel = _upsetSelected;
+  let nRec = 0, nHigh = 0, nCons = 0, nCb = 0;
+  document.querySelectorAll('#rec-tbody tr').forEach(tr => {
+    let k = 0, nUp = 0, nDn = 0;
+    tr.querySelectorAll('.ds-mini').forEach(sp => {
+      const gid = sp.textContent.trim().split(/\s+/)[0];
+      if (!sel.has(gid)) return;
+      k++;
+      if (sp.classList.contains('up')) nUp++;
+      else if (sp.classList.contains('dn')) nDn++;
+    });
+    if (k >= 2) {
+      nRec++;
+      if (k >= 3) nHigh++;
+      if (nUp === k || nDn === k) nCons++;
+      if ((tr.getAttribute('data-cb') || 'novel') !== 'novel') nCb++;
+    }
+  });
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('sc-datasets', sel.size);
+  set('sc-recurrent', nRec);
+  set('sc-highconf', nHigh);
+  set('sc-consistent', nCons);
+  set('sc-circbase', nCb);
+}
 
 function setUpsetMode(mode) {
   _upsetMode = mode;
@@ -609,8 +728,20 @@ function setUpsetMode(mode) {
 
 function drawUpset() {
   if (!UPSET_DATA || !UPSET_DATA.intersections || !window.Plotly) return;
-  const D      = UPSET_DATA;
-  const sets   = D.sets;           // GSE IDs in display order
+  _updateSelCount();
+  _updateStatCards();
+  const D      = getFilteredUpsetData();
+  const sets   = D.sets;           // selected GSE IDs in display order
+  if (!sets.length) {
+    try { Plotly.purge('upset-plot'); } catch (e) {}
+    const host = document.getElementById('upset-plot');
+    if (host) host.innerHTML = '<div style="padding:40px;text-align:center;color:#94a3b8;font-size:13px">'
+      + (_LANG === 'en' ? 'No datasets selected.' : '尚未選取任何資料集。') + '</div>';
+    return;
+  }
+  // 清掉「尚未選取」提示，避免再次繪圖時殘留在圖下方
+  const _box = document.getElementById('upset-plot');
+  if (_box && !_box.querySelector('.plot-container')) _box.innerHTML = '';
   const nS     = sets.length;
   const labels = (_LANG === 'en' ? D.labels_en : D.labels) || D.labels;
   const sSize  = D.set_sizes;      // {gse_id: n_sig}
@@ -724,13 +855,61 @@ function drawUpset() {
 // the count of THAT circRNA's appearances restricted to the group's own
 // datasets, so e.g. GSE229705+GSE148036 (both LUAD) can be compared to each
 // other even if a circRNA never reaches the global >=2 threshold elsewhere.
+function _setDirArrow(cell, dir) {
+  const cls = dir === 'up' ? 'arr-up' : dir === 'down' ? 'arr-dn' : 'arr-mix';
+  const sym = dir === 'up' ? '↑' : dir === 'down' ? '↓' : '↕';
+  cell.innerHTML = '<span class="' + cls + '">' + sym + '</span>';
+}
+
+// 篩到子集後，讓每列只反映勾選的資料集：隱藏未勾選 chip、方向重算、
+// 平均 |log2FC| 依子集近似重算（每組僅小數一位）。
+function _syncRowDetail(tr, scopeSet) {
+  const minis = Array.from(tr.querySelectorAll('.ds-mini'));
+  const dirCell = tr.cells[6], lfcCell = tr.cells[5];
+  const total = minis.length;
+  let viewLfc = tr.dataset.lfc, viewDir = tr.dataset.dir, approx = false;
+  if (!scopeSet) {
+    minis.forEach(sp => { sp.style.display = ''; });
+  } else {
+    let nUp = 0, nDn = 0, sum = 0, k = 0;
+    minis.forEach(sp => {
+      const gid = (sp.textContent.trim().split(/\s+/)[0]) || '';
+      if (scopeSet.has(gid)) {
+        sp.style.display = '';
+        k++;
+        if (sp.classList.contains('up')) nUp++; else nDn++;
+        const m = sp.textContent.trim().match(/([0-9]*\.?[0-9]+)\s*$/);
+        if (m) sum += parseFloat(m[1]);
+      } else {
+        sp.style.display = 'none';
+      }
+    });
+    if (k !== total) {
+      approx = true;
+      viewLfc = k ? (sum / k).toFixed(1) : '—';
+      viewDir = (nUp && nDn) ? 'mixed' : (nUp ? 'up' : (nDn ? 'down' : 'mixed'));
+    }
+  }
+  if (lfcCell) { lfcCell.textContent = viewLfc; lfcCell.title = approx ? '依勾選子集重算（近似，每組僅小數一位）' : ''; }
+  if (dirCell) _setDirArrow(dirCell, viewDir);
+  tr.dataset.vlfc = viewLfc;
+  tr.dataset.vdir = viewDir;
+}
+
 function filterTable() {
   const minDsSel = document.getElementById('min-ds-sel');
   if (!minDsSel) return;
   const minN = parseInt(minDsSel.value) || 2;
   const organSel = document.getElementById('organ-filter-sel');
   const organ = organSel ? organSel.value : '';
-  const scopeIds = organ ? new Set(ORGAN_GROUPS[organ] || []) : null;
+  const selSet = (typeof _upsetSelected !== 'undefined' && _upsetSelected) ? _upsetSelected : null;
+  let scopeIds;
+  if (organ) {
+    const organSet = ORGAN_GROUPS[organ] || [];
+    scopeIds = new Set(selSet ? organSet.filter(id => selSet.has(id)) : organSet);
+  } else {
+    scopeIds = selSet;
+  }
 
   let vis = 0;
   let rank = 1;
@@ -749,6 +928,7 @@ function filterTable() {
     tr.dataset.nds = n;
     const badge = tr.querySelector('.n-badge');
     if (badge) badge.textContent = n;
+    _syncRowDetail(tr, scopeIds);
     if (n >= minN) {
       tr.style.display = '';
       tr.cells[0].textContent = rank++;
@@ -758,15 +938,21 @@ function filterTable() {
     }
   });
   const el = document.getElementById('rec-count');
-  if (el) el.textContent = organ
-    ? `${organ} 範圍內顯示 ${vis} 個 circRNA（共 ${(ORGAN_GROUPS[organ]||[]).length} 個資料集）`
-    : `顯示 ${vis} 個 circRNA`;
+  if (el) {
+    const nSel = selSet ? selSet.size : 0;
+    const totalDs = (typeof UPSET_DATA !== 'undefined' && UPSET_DATA.sets) ? UPSET_DATA.sets.length : nSel;
+    el.textContent = organ
+      ? `${organ} 範圍內顯示 ${vis} 個 circRNA（共 ${(ORGAN_GROUPS[organ]||[]).length} 個資料集）`
+      : (selSet && nSel < totalDs)
+        ? `已選 ${nSel} 組資料集，顯示 ${vis} 個 circRNA`
+        : `顯示 ${vis} 個 circRNA`;
+  }
 
   _updateHeatmapForOrgan(organ);
 }
 
 // ── Table sort ───────────────────────────────────────────────────────────────
-let _sortCol = 'n_datasets', _sortAsc = false;
+let _sortCol = '', _sortAsc = false;  // 空值：載入時的 sortTable('n_datasets') 才會是降冪
 function sortTable(col) {
   if (!document.getElementById('rec-tbody')) return;
   if (_sortCol === col) _sortAsc = !_sortAsc;
@@ -779,10 +965,19 @@ function sortTable(col) {
   });
 
   const tbody = document.getElementById('rec-tbody');
+  const _attr = { circ_id:'circ', gene_name:'gene', circbase_id:'cb', n_datasets:'nds', avg_abs_lfc:'vlfc', direction:'vdir' };
+  const _getv = (tr, c) => {
+    const a = _attr[c] || c;
+    let v = tr.dataset[a];
+    if (v === undefined && a === 'vlfc') v = tr.dataset.lfc;
+    if (v === undefined && a === 'vdir') v = tr.dataset.dir;
+    if (a === 'vlfc' && v === '\u2014') v = '-1';  // 非數字會讓整個比較失去一致性
+    return v || '';
+  };
   const rows = Array.from(tbody.querySelectorAll('tr'));
   rows.sort((a, b) => {
-    let va = a.dataset[col === 'avg_abs_lfc' ? 'lfc' : col === 'n_datasets' ? 'nds' : col] || '';
-    let vb = b.dataset[col === 'avg_abs_lfc' ? 'lfc' : col === 'n_datasets' ? 'nds' : col] || '';
+    let va = _getv(a, col);
+    let vb = _getv(b, col);
     const na = parseFloat(va), nb = parseFloat(vb);
     let cmp = isNaN(na) ? va.localeCompare(vb) : na - nb;
     return _sortAsc ? cmp : -cmp;
@@ -805,7 +1000,9 @@ function exportCSV() {
     if (tr.style.display === 'none') return;
     rows.push([
       tr.dataset.circ, tr.dataset.gene, tr.dataset.cb,
-      tr.dataset.nds, tr.dataset.lfc, tr.dataset.dir
+      tr.dataset.nds,
+      (tr.dataset.vlfc !== undefined ? tr.dataset.vlfc : tr.dataset.lfc),
+      (tr.dataset.vdir !== undefined ? tr.dataset.vdir : tr.dataset.dir)
     ].map(v => `"${(v||'').replace(/"/g,'""')}"`).join(','));
   });
   const blob = new Blob([rows.join('\n')], {type:'text/csv'});
