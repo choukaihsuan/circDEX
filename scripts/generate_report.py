@@ -514,7 +514,7 @@ def _build_method_js_data(
         # with the row order de.iterrows() happened to arrive in.
         _sig_de = de[_mask].sort_values([p_col, "circ_id"], kind="stable")
         _want = ["circ_id", "gene_name", "strand", "region", "exon_span",
-                 "circbase_id", "log2FC", p_col, "Type"]
+                 "transcript_id", "circbase_id", "log2FC", p_col, "Type"]
         _avail = [c for c in _want if c in de.columns]
         de_table["cols"] = [("p-value" if c == p_col else c) for c in _avail]
         def _fmt_row(r):
@@ -1379,6 +1379,47 @@ def _candidate_bm_table(path: str) -> dict:
             "n_total": int(len(bm)), "n_pass": int(len(pass_rows)), "status": status}
 
 
+def _confidence_dist_plot(candidate_file: str) -> str:
+    """Histogram of the consensus confidence score across this dataset's biomarker
+    candidates. Returns '' when plotly is unavailable or the column is absent, so the
+    report degrades gracefully. The score is a per-circRNA consensus property, so the
+    distribution is the same regardless of which DE method's candidate file is used."""
+    try:
+        import plotly.graph_objects as go  # type: ignore[import]
+    except Exception:
+        return ""
+    try:
+        df = pd.read_csv(candidate_file, sep="\t",
+                         usecols=lambda c: c == "confidence_score")
+    except Exception:
+        return ""
+    if "confidence_score" not in df.columns:
+        return ""
+    vals = pd.to_numeric(df["confidence_score"], errors="coerce").dropna()
+    if len(vals) < 3:
+        return ""
+    med = float(vals.median())
+    fig = go.Figure(go.Histogram(x=vals, marker_color="#2c6fad", opacity=0.85,
+                                 nbinsx=min(40, max(10, int(len(vals) ** 0.5) * 2))))
+    fig.add_vline(x=med, line_dash="dash", line_color="#c0392b",
+                  annotation_text=f"median {med:.2f}", annotation_position="top")
+    fig.update_layout(height=320, margin=dict(l=55, r=20, t=30, b=45),
+                      bargap=0.03, template="simple_white",
+                      xaxis_title="consensus confidence score",
+                      yaxis_title="circRNA candidates", showlegend=False)
+    plot = fig.to_html(include_plotlyjs=False, full_html=False)
+    return (
+        '\n  <h3 style="margin-top:22px" id="confidence-dist-title">'
+        'Confidence score distribution</h3>'
+        '\n  <p style="font-size:12px;color:#666;margin:2px 0 6px">'
+        'Consensus confidence = &Sigma;[log<sub>2</sub>(BSJ+1)&middot;(1&minus;&Delta;/slop)] / '
+        'n_supporting. At the default two-tool setting the coordinate-agreement term '
+        '(1&minus;&Delta;/slop) is near-constant, '
+        'so this distribution tracks read support rather than cross-tool agreement.</p>\n  '
+        + plot
+    )
+
+
 def _biomarker_section(candidate_file: str,
                        interactions: Optional[dict] = None,
                        iso_lookup: Optional[dict] = None) -> str:
@@ -1442,6 +1483,7 @@ def _biomarker_section(candidate_file: str,
   </div>
   <p style="font-size:12px;color:#666">&#128204; Click a <strong>circ_id</strong> to view exon diagram, miRNA and RBP binding sites.</p>
   <div id="bm-table-wrap" style="display:{wrap_display}">{table_html}</div>
+  {_confidence_dist_plot(candidate_file)}
 """
 
 
@@ -1704,7 +1746,7 @@ def _enrich_de(de: pd.DataFrame,
         try:
             iso = pd.read_csv(isoform_file, sep="\t",
                               usecols=lambda c: c in
-                              ("circ_id", "gene_name", "strand", "region", "exon_span"))
+                              ("circ_id", "gene_name", "strand", "region", "exon_span", "transcript_id"))
             de = de.merge(iso, on="circ_id", how="left")
         except Exception:
             pass
@@ -1771,7 +1813,7 @@ def build_report(
         sig = sig.rename(columns={"circ_id": "circ_position"})
 
     top_cols = [c for c in [
-        "circ_position", "gene_name", "strand", "region", "exon_span", "circbase_id",
+        "circ_position", "gene_name", "strand", "region", "exon_span", "transcript_id", "circbase_id",
         "log2FC", "pvalue", "Type",
     ] if c in sig.columns]
     # circ_id was already renamed to circ_position just above; use that as

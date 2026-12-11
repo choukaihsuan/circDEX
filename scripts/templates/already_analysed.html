@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>Existing report – CircDEX</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f8fafc; color:#1e293b; }
+    .container { max-width:760px; margin:0 auto; padding:32px 16px 64px; }
+    h1 { font-size:21px; margin-bottom:8px; }
+    p { font-size:14px; line-height:1.55; margin-bottom:14px; color:#475569; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:16px 18px; margin-bottom:14px; }
+    .meta { font-size:13px; color:#64748b; margin-bottom:10px; }
+    table { border-collapse:collapse; font-size:13px; margin-bottom:12px; }
+    td { padding:2px 16px 2px 0; vertical-align:top; }
+    td:first-child { color:#64748b; }
+    .btn { display:inline-block; padding:9px 16px; border-radius:8px; font-size:14px; border:1px solid #2563eb;
+           text-decoration:none; cursor:pointer; background:#2563eb; color:#fff; }
+    .btn.secondary { background:#fff; color:#2563eb; }
+    .actions { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% if identical %}
+      <h1>{{ project_id }} has already been analysed with these settings</h1>
+      <p>The same samples, parameters and pipeline code produced the report below. No new job was created.</p>
+    {% else %}
+      <h1>{{ project_id }} already has a report made with different settings</h1>
+      <p>The samples, parameters or pipeline code differ from this submission. No job has been created yet.
+         Running it will replace the existing report of this project.</p>
+    {% endif %}
+
+    {% for e in entries %}
+      <div class="card">
+        <div class="meta">Analysed {{ e.created_at }} &middot; pipeline {{ e.pipeline_version or "unknown" }}</div>
+        <table>
+          {% for k, v in (e.params_summary or {}).items() %}
+            <tr><td>{{ k }}</td><td>{{ v|join(", ") if v is sequence and v is not string else v }}</td></tr>
+          {% endfor %}
+        </table>
+        {% if e.job_id %}
+          <a class="btn{% if not identical %} secondary{% endif %}" href="{{ url_for('serve_report', job_id=e.job_id) }}" target="_blank" rel="noopener">Open report</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <form method="post" action="{{ action }}" class="actions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for name, value in fields %}
+        <textarea name="{{ name }}" hidden>{{ value }}</textarea>
+      {% endfor %}
+      <input type="hidden" name="force" value="1">
+      <button type="submit" class="btn{% if identical %} secondary{% endif %}">{{ "Run again anyway" if identical else "Run with these settings" }}</button>
+      <a href="{{ url_for('index') }}">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

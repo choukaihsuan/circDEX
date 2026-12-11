@@ -135,7 +135,7 @@ def parse_gtf_exons(gtf_path: str) -> Dict[str, List[Tuple[int, int, str, str]]]
 
 def _exon_span(circ_start: int, circ_end: int, gene_id: str,
                gene_exons: Dict[str, List[Tuple[int, int, str, str]]],
-               slop: int = 10) -> str:
+               slop: int = 10):
     """
     Find the exon numbers that form the circRNA backsplice boundaries.
 
@@ -146,11 +146,11 @@ def _exon_span(circ_start: int, circ_end: int, gene_id: str,
     Tries every transcript of the host gene; picks the transcript where both
     endpoints are explained.  Reports 'eN-eM' using exon_number attributes, or
     positional rank within the transcript if exon_number is absent.
-    Returns '' when no matching transcript is found.
+    Returns (span_label, transcript_id); ('', '') when no match is found.
     """
     exons = gene_exons.get(gene_id, [])
     if not exons:
-        return ""
+        return "", ""
 
     # Group by transcript
     by_tx: Dict[str, List[Tuple[int, int, str]]] = defaultdict(list)
@@ -174,10 +174,10 @@ def _exon_span(circ_start: int, circ_end: int, gene_id: str,
 
         if start_hit is not None and end_hit is not None:
             if start_hit == end_hit:
-                return f"e{start_hit}"
-            return f"e{start_hit}-e{end_hit}"
+                return f"e{start_hit}", tx
+            return f"e{start_hit}-e{end_hit}", tx
 
-    return ""
+    return "", ""
 
 
 # ── circRNA coordinate parsing ────────────────────────────────────────────────
@@ -302,11 +302,13 @@ def main() -> None:
     # Add exon-span annotation
     print("[assign_isoforms] Parsing exons for exon-span annotation…", file=sys.stderr)
     gene_exons = parse_gtf_exons(args.gtf)
-    result["exon_span"] = result.apply(
+    _exon_ann = result.apply(
         lambda r: _exon_span(r["start"], r["end"], r["gene_id"], gene_exons)
-        if r["gene_id"] != "intergenic" else "",
+        if r["gene_id"] != "intergenic" else ("", ""),
         axis=1,
     )
+    result["exon_span"]     = [a[0] for a in _exon_ann]
+    result["transcript_id"] = [a[1] for a in _exon_ann]
     n_annotated = (result["exon_span"] != "").sum()
     print(
         f"[assign_isoforms] Exon span annotated: {n_annotated}/{len(result)} circRNAs",

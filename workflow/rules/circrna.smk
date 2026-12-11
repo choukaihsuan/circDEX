@@ -230,8 +230,12 @@ rule dcc:
     threads: config["tools"]["dcc"]["threads"]
     log: "logs/dcc/{srr}.log"
     shell:
-        """
+        r"""
         mkdir -p {params.outdir}
+        # Capture DCC's exit code without aborting the rule (works whether or not
+        # a shell.prefix set -e/pipefail is in effect): the `|| rc=$?` branch is
+        # exempt from set -e, and $? after it is the subshell's status.
+        _dcc_rc=0
         ( cd {params.outdir} && DCC {input.junc} \
             -mt1 {input.junc1} \
             -mt2 {input.junc2} \
@@ -241,7 +245,26 @@ rule dcc:
             -G -B {input.bam} \
             -O {params.outdir} \
             -T {threads} ) \
-            > {log} 2>&1
+            > {log} 2>&1 || _dcc_rc=$?
+        if [ "$_dcc_rc" -ne 0 ]; then
+            # DCC exits non-zero when it legitimately finds no circRNA
+            # (DCC/circFilter.py sys.exit, before any result file is written).
+            # That is not a pipeline failure: consensus_filter.py reads zero DCC
+            # records and its adaptive fallback lowers min_tools to the single
+            # remaining caller (documented as a limitation in paper Section 4.10).
+            # Only that exact message is absorbed; any other failure still halts.
+            # Do not broaden the match: every normal DCC log contains
+            # "Could not delete temporary folder _tmp_DCC/: not empty".
+            if grep -qF 'No circRNA passed the expression threshold filtering' {log}; then
+                echo "[dcc] DCC reports no circRNA (rc=$_dcc_rc); writing header-only CircCoordinates so the consensus adaptive fallback can absorb it (paper 4.10)." >> {log}
+                # consensus_filter prefers CircRNACount, so drop any left over from an earlier run.
+                rm -f "{params.outdir}/CircRNACount"
+                printf 'Chr\tStart\tEnd\tGene\tJunctionType\tStrand\n' > "{params.outdir}/CircCoordinates"
+            else
+                echo "[dcc] DCC failed (rc=$_dcc_rc); propagating failure." >> {log}
+                exit "$_dcc_rc"
+            fi
+        fi
         """
 
 

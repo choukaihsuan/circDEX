@@ -41,6 +41,7 @@ _sys.path.insert(0, str(Path(__file__).parent))
 
 from utils import disk_gb_resource, is_legacy_biomarker_generation
 import validate_config
+import report_cache
 
 from flask import (Flask, abort, jsonify, redirect, render_template,
                    request, session, url_for)
@@ -708,6 +709,80 @@ def _self_heal_failed_jobs() -> None:
                   f"correcting failed -> completed", file=_sys.stderr)
 
 
+# ── Whole-analysis report cache ───────────────────────────────────────────────
+# Advisory only: every failure here falls through to the normal run.
+
+def _cache_check(cfg: dict, project_id: str, samples: Optional[list], extra_fields: tuple = ()):
+    """Page offering an existing report, or None to go on and enqueue."""
+    if request.form.get("force") in ("1", "true", "on") or not samples:
+        return None
+    try:
+        root = cfg.get("data_root") or str(BASE_DIR)
+        fp = report_cache.fingerprint(cfg, project_id, BASE_DIR, samples)
+        hit = report_cache.lookup(root, project_id, fp)
+        entries = [hit] if hit else report_cache.list_for_accession(root, project_id)
+    except Exception as exc:
+        app.logger.warning("report cache lookup failed for %s: %s", project_id, exc)
+        return None
+    if not entries:
+        return None
+    fields = [(k, v) for k, values in request.form.lists()
+              if k not in ("csrf_token", "force") for v in values]
+    return render_template("already_analysed.html", identical=bool(hit), entries=entries,
+                           project_id=project_id, action=request.path,
+                           fields=fields + list(extra_fields))
+
+
+def _submitted_samples(rows: list) -> list:
+    """Submitted rows in the form report_cache.samples_from_project() reads them back."""
+    out = []
+    for r in rows:
+        d = {k: str(r[k]).strip() for k in ("srr_id", "condition", "fastq_1", "fastq_2") if r.get(k)}
+        d["paired"] = str(r.get("paired") or "true").strip().lower()
+        out.append(d)
+    return out
+
+
+def _cache_before_run(cmd: list, project_id: str) -> Optional[dict]:
+    """Remember what a job starts with. None = do not record this run."""
+    try:
+        flag = next(f for f in ("--configfile", "--config") if f in cmd)
+        cfg_path = BASE_DIR / cmd[cmd.index(flag) + 1]
+        cfg = yaml.safe_load(cfg_path.read_text())
+        # Only a run that starts from an empty results directory is certainly
+        # computed from these settings; a re-run may reuse older outputs.
+        if (Path(cfg["results_dir"]) / "circRNA").exists():
+            return None
+        return {"project_id": project_id, "cfg_path": cfg_path, "started": time.time(),
+                "config_fp": report_cache.fingerprint(cfg, project_id, BASE_DIR, [])}
+    except Exception as exc:
+        app.logger.warning("report cache: cannot prepare %s: %s", project_id, exc)
+        return None
+
+
+def _cache_after_run(ctx: Optional[dict], job_id: str) -> None:
+    if not ctx:
+        return
+    try:
+        pid = ctx["project_id"]
+        cfg = yaml.safe_load(ctx["cfg_path"].read_text())
+        report = Path(cfg["results_dir"]) / "report.html"
+        # Settings or code changed while the job ran -> unknown what produced the report.
+        if report_cache.fingerprint(cfg, pid, BASE_DIR, []) != ctx["config_fp"]:
+            return
+        if not report.is_file() or report.stat().st_mtime < ctx["started"] - 5:
+            return
+        samples = report_cache.samples_from_project(BASE_DIR, cfg)
+        if not samples:
+            return
+        report_cache.record(cfg.get("data_root") or str(BASE_DIR), pid,
+                            report_cache.fingerprint(cfg, pid, BASE_DIR, samples), report,
+                            pipeline_version=report_cache.code_version(BASE_DIR),
+                            summary=report_cache.params_summary(cfg), job_id=job_id)
+    except Exception as exc:
+        app.logger.warning("report cache: cannot record %s: %s", job_id, exc)
+
+
 def _run_queued_job(job: dict) -> None:
     job_id   = job["id"]
     gse_id   = job["gse_id"]
@@ -730,6 +805,7 @@ def _run_queued_job(job: dict) -> None:
                                  "--unlock"]
         subprocess.run(unlock_cmd, cwd=str(BASE_DIR), env=_snake_env(),
                        capture_output=True)
+        cache_ctx = _cache_before_run(cmd, gse_id)
         with open(log_path, "w") as lf:
             proc = subprocess.Popen(
                 cmd,
@@ -741,6 +817,8 @@ def _run_queued_job(job: dict) -> None:
         proc.wait()
         status = "completed" if proc.returncode == 0 else "failed"
         queue_set_status(job_id, status)
+        if status == "completed":
+            _cache_after_run(cache_ctx, job_id)
     except Exception as exc:
         queue_set_status(job_id, "failed", error_msg=str(exc))
 
@@ -1777,6 +1855,11 @@ def run_gse():
 
     _apply_and_validate(cfg, overrides)
 
+    if _meta_path.exists():
+        page = _cache_check(cfg, gse_id, report_cache.samples_from_project(BASE_DIR, cfg))
+        if page:
+            return page
+
     save_project_snapshot(cfg)
 
     user_email = (request.form.get("notify_email", "").strip()
@@ -1827,16 +1910,20 @@ def run_manual():
     # Validate on a throwaway cfg (build_project_config only reads) so both
     # per-field and cross-field errors are rejected before metadata is written.
     overrides = _parse_params_or_400(request.form)
-    _apply_and_validate(build_project_config(project_id, source_type="local", threads=cores), overrides)
+    probe = build_project_config(project_id, source_type="local", threads=cores)
+    _apply_and_validate(probe, overrides)
 
     # ── Build library_info rows ────────────────────────────────────────────────
     rows: list[dict] = []
 
     # Option A: uploaded CSV file
+    # csv_text carries an uploaded file through the "already analysed" page.
     csv_file = request.files.get("csv_file")
+    csv_text = request.form.get("csv_text", "")
     if csv_file and csv_file.filename:
-        content = csv_file.read().decode("utf-8-sig")
-        reader  = csv.DictReader(io.StringIO(content))
+        csv_text = csv_file.read().decode("utf-8-sig")
+    if csv_text:
+        reader  = csv.DictReader(io.StringIO(csv_text))
         for line_no, r in enumerate(reader, start=2):  # row 1 is the header
             srr = (r.get("srr_id") or r.get("SRR_ID") or r.get("run") or "").strip()
             if not srr:
@@ -1865,6 +1952,13 @@ def run_manual():
 
     if not rows:
         return redirect(url_for("index"))
+
+    # Before anything is written: is there already a report for exactly this?
+    probe.setdefault("de", {}).update(tumor_label=tumor_label, normal_label=normal_label)
+    extra = (("csv_text", csv_text),) if csv_text and "csv_text" not in request.form else ()
+    page = _cache_check(probe, project_id, _submitted_samples(rows), extra)
+    if page:
+        return page
 
     # ── Write metadata files (shared + per-project copy) ──────────────────────
     meta_dir     = BASE_DIR / "metadata"
@@ -2007,6 +2101,24 @@ def run_local():
     cfg     = build_project_config(project_id, source_type="local", threads=cores)
     _apply_and_validate(cfg, overrides)
     raw_dir = Path(cfg["raw_dir"])
+
+    # Before any directory or symlink is touched: is there already a report for exactly this?
+    probe = copy.deepcopy(cfg)
+    probe.setdefault("de", {}).update(tumor_label=tumor_label, normal_label=normal_label)
+    submitted = []
+    for s in samples:
+        name, r1, r2 = [(s.get(k) or "").strip() for k in ("name", "r1", "r2")]
+        if not name or not r1:
+            continue
+        row = {"srr_id": name, "condition": (s.get("condition") or "tumor").strip()}
+        for n, target in (("1", r1), ("2", r2)):
+            if target and _is_within_root(Path(target), raw_dir.resolve().parent):
+                row[f"fastq_{n}"] = report_cache.file_identity(target)
+        submitted.append(row)
+    page = _cache_check(probe, project_id, _submitted_samples(submitted))
+    if page:
+        return page
+
     raw_dir.mkdir(parents=True, exist_ok=True)
 
     # Allowed root: parent of raw_dir (e.g. /home3/choukaihsuan/)
