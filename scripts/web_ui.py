@@ -100,13 +100,14 @@ app.config["SESSION_COOKIE_SECURE"] = True      # Cookie only sent over HTTPS --
     # deployment is always behind nginx+TLS (circdex.cgm.ntu.edu.tw); ProxyFix (x_proto=1,
     # configured below) makes Flask see the client-facing https:// scheme correctly through
     # that proxy. KNOWN SIDE EFFECT, verified 2026-10-19: breaks session persistence for
-    # anyone accessing the app directly over plain HTTP (e.g. http://172.16.0.178:5000,
+    # anyone accessing the app directly over plain HTTP (e.g. via the server's internal address,
     # which CLAUDE.md documents as a normal access path) -- the browser will not store or
     # send a Secure-flagged cookie over an insecure connection, so login still "succeeds"
     # (redirects normally) but the session never sticks, bouncing back to /login on the next
     # request. This was requested with that trade-off explicitly flagged for review, not
     # silently decided here -- if the direct-IP:5000 path still needs to work, this needs
     # a different approach (e.g. serve it over HTTPS too, or accept cookie-less direct access).
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # reject larger uploads (HTTP 413)
 app.config["WTF_CSRF_TIME_LIMIT"] = 86400       # 24h; long sessions shouldn't expire mid-work
 # Trust X-Forwarded-Proto from reverse proxies (ngrok / Cloudflare Tunnel)
 # so request.url_root uses https:// and cookies are scheme-correct
@@ -3001,7 +3002,7 @@ def start_background_workers() -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--host", default="127.0.0.1")  # bind localhost only; nginx fronts the public hostname. Pass --host 0.0.0.0 explicitly for a deliberately LAN-exposed dev run.
     parser.add_argument("--port", type=int, default=5000)
     args = parser.parse_args()
 

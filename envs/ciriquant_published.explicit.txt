@@ -1,5 +1,5 @@
 # Bit-for-bit snapshot of the conda env that produced every published result
-# (`ciriquant` on 172.16.0.178), corresponding to paper Table 3.
+# (`ciriquant` on the analysis server), corresponding to paper Table 3.
 #
 # Rebuild with:
 #   conda create --name <env> --file envs/ciriquant_published.explicit.txt

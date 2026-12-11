@@ -1,5 +1,5 @@
 # Intent record for the conda env that produced every published result
-# (`ciriquant` on 172.16.0.178), corresponding to paper Table 3.
+# (`ciriquant` on the analysis server), corresponding to paper Table 3.
 #
 # This is the flattened result of 23 separate, hand-typed `conda install`
 # commands run between 2025-08-14 and 2026-06-08 (recorded verbatim in

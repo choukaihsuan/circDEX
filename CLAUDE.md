@@ -7,7 +7,7 @@
 
 - **目標數據集**：GSE113230（三陰性乳癌 tumor vs. normal，6 samples，✅ 完成）；GSE58135（乳癌，10 samples，✅ 完成）；GSE323364（TNBC cell line EZH2 inhibitor，6 samples，✅ 完成）；GSE133998（乳癌 tumor vs. normal，12 samples，✅ 完成）；SRP156355（早期乳癌 IDC，6 pairs，✅ 完成）；GSE77509（HCC 肝癌 tumor vs. normal，6 pairs，✅ 完成）；GSE130078（ESCC 食道鱗狀細胞癌 tumor vs. normal，6 pairs，✅ 完成）；GSE248612（胃癌 tumor vs. normal，6 pairs，✅ 完成）；GSE221107（攝護腺癌 tumor vs. normal，4 pairs，✅ 完成；排除 Pair8/Pair11 降解 RNA）；PRJNA553289（SCLC 小細胞肺癌 tumor vs. normal，6 pairs，✅ 完成）；GSE229705（LUAD 肺腺癌 tumor vs. normal，6 pairs，✅ 完成）；GSE148036（LUAD 肺腺癌 tumor vs. normal，5+5 samples，✅ 完成）；GSE121842（CRC 大腸直腸癌 tumor vs. normal，3 pairs，✅ 完成）；GSE136569（胰臟癌 PDAC tumor vs. NAT，5 pairs，✅ 完成）；GSE143797（鼻咽癌 NPC tumor vs. normal，4+4 samples，✅ 完成）；GSE108735（腎細胞癌 RCC tumor vs. normal，7 pairs，✅ 完成）；GSE171011（甲狀腺乳突癌 PTC tumor vs. normal，4 pairs，✅ 完成）；GSE97239（膀胱癌 Bladder Cancer tumor vs. normal，3 pairs，✅ 完成）；GSE192410（卵巣癌 Ovarian Cancer tumor vs. normal，3 pairs，✅ 完成）；GSE192849（乳癌 node-positive tumor vs. normal，3 pairs，RNase R 富集，✅ 完成）
 - **主要工具**：CIRIquant（circRNA 偵測）+ DCC（輔助偵測，雙工具共識）
-- **執行環境**：基因體中心 HPC server（`172.16.0.178`，CentOS 7，96 cores，377 GB RAM）
+- **執行環境**：基因體中心 HPC server（`SERVER_IP`，CentOS 7，96 cores，377 GB RAM）
 - **本機開發**：Windows 11 + WSL2（Ubuntu 26.04），程式碼在 `/mnt/c/Users/User/develop/circRNA_agent/`
 - **Server 路徑**：`~/circRNA_agent/`（即 `/home3/choukaihsuan/circRNA_agent/`，`/home/choukaihsuan` 是 symlink）
 - **Container**：Docker image `choukaihsuan/circrna-pipeline:1.0.1`；HPC 用 Singularity 拉取
@@ -336,7 +336,7 @@ threads: 8
 
 | 項目 | 值 |
 |------|----|
-| 主機 | `172.16.0.178`（也可用 `172.16.0.179`） |
+| 主機 | `SERVER_IP` |
 | 使用者 | `choukaihsuan` |
 | Home | `/home/choukaihsuan` → symlink 到 `/home3/choukaihsuan` |
 | OS | CentOS 7 |
@@ -400,7 +400,7 @@ bioconductor-edger 3.40.0, bioconductor-deseq2 1.38.0, bioconductor-limma 3.54.0
 
 **SSH 連線**：
 ```bash
-ssh choukaihsuan@172.16.0.178
+ssh choukaihsuan@SERVER_IP
 # 或用設定好的 alias
 ssh genomics
 ```
@@ -422,9 +422,9 @@ echo "PID: $!"
 
 **同步本機到 server**（config.yaml 不同步，路徑不同）：
 ```bash
-rsync -avzn /mnt/c/Users/User/develop/circRNA_agent/scripts/ choukaihsuan@172.16.0.178:~/circRNA_agent/scripts/   # dry run first (-n): read the list
-rsync -avz  /mnt/c/Users/User/develop/circRNA_agent/scripts/ choukaihsuan@172.16.0.178:~/circRNA_agent/scripts/
-rsync -avz  /mnt/c/Users/User/develop/circRNA_agent/workflow/ choukaihsuan@172.16.0.178:~/circRNA_agent/workflow/
+rsync -avzn /mnt/c/Users/User/develop/circRNA_agent/scripts/ choukaihsuan@SERVER_IP:~/circRNA_agent/scripts/   # dry run first (-n): read the list
+rsync -avz  /mnt/c/Users/User/develop/circRNA_agent/scripts/ choukaihsuan@SERVER_IP:~/circRNA_agent/scripts/
+rsync -avz  /mnt/c/Users/User/develop/circRNA_agent/workflow/ choukaihsuan@SERVER_IP:~/circRNA_agent/workflow/
 ```
 - 來源路徑以 `/` 結尾（只同步內容）、目的路徑是相對於家目錄的固定路徑。執行前先用 `-n` 看清單，確認沒有非預期的目的路徑。
 - 不要對絕對路徑加 `-R`（relative）或把 Windows 路徑拼進目的路徑；server 上曾出現 `scripts/mnt/c/Users/...` 的巢狀目錄（來源不明，見 `audit/server_worktree_provenance.md`），那是這類錯誤的殘骸，不要再產生。
@@ -440,7 +440,7 @@ Flask 應用，讓使用者在瀏覽器選擇分析方法：
 cd ~/circRNA_agent
 conda activate ciriquant
 python scripts/web_ui.py --host 0.0.0.0 --port 5000
-# 瀏覽器開 http://172.16.0.178:5000
+# 瀏覽器開 http://SERVER_IP:5000
 ```
 
 **功能**：
@@ -617,7 +617,7 @@ snakemake \
 
 `workflow/Snakefile` 頂部已設定：`singularity: "docker://choukaihsuan/circrna-pipeline:1.0.1"`
 
-**注意**：目前使用的 server（172.16.0.178，CentOS 7）預設關閉 user namespace，conda 版 apptainer 無法執行。需請管理員執行：
+**注意**：目前使用的 server（SERVER_IP，CentOS 7）預設關閉 user namespace，conda 版 apptainer 無法執行。需請管理員執行：
 ```bash
 echo 10000 > /proc/sys/user/max_user_namespaces
 ```
@@ -1102,7 +1102,7 @@ Pipeline 完成、失敗、啟動時自動發送通知，透過 Snakemake `onsta
 ```bash
 export NOTIFY_EMAIL_FROM="寄件gmail@gmail.com"
 export NOTIFY_EMAIL_PASS="xxxx xxxx xxxx xxxx"   # Gmail App Password（非登入密碼）
-export NOTIFY_EMAIL_TO="chou.kaihsuan@gmail.com"
+export NOTIFY_EMAIL_TO="<maintainer-email>"
 export NOTIFY_SLACK_WEBHOOK="https://hooks.slack.com/services/..."  # 選填
 ```
 
@@ -2314,7 +2314,7 @@ Pipeline 支援三種 accession 格式，輸入 `--gse` 或 Web UI 的「GEO 資
 | `PRJNA*` | `PRJNA808398` | NCBI SRA BioProject | NCBI eUtils API |
 | `SRP*` | `SRP156355` | NCBI SRA Study | NCBI eUtils API |
 
-**HPC 網路限制**：Server（172.16.0.178）防火牆**曾**封鎖部分 NCBI eUtils endpoint（狀態已變更，見下）：
+**HPC 網路限制**：Server（SERVER_IP）防火牆**曾**封鎖部分 NCBI eUtils endpoint（狀態已變更，見下）：
 - `eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi`（db=gds）✅ **可存取**（`_fetch_geo_title()` 使用）
 - `eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi`（PRJNA/SRP metadata）⚠️ **2026-07 文件記載封鎖；2026-10-19 實測可用**（直接 curl 一個真實 accession，不只看狀態碼也檢查內容，確認回傳真正的 `<EXPERIMENT_PACKAGE_SET>` SRA XML，不是偽裝成 200 的錯誤頁。未測試是否仍有其他 eUtils endpoint 被封鎖，也無法判斷這是防火牆規則改了還是原本就沒封鎖、舊記錄本身有誤——只能確認「efetch.fcgi 被封鎖」這個具體說法現在不成立）
 - **（2026-10-19 新增）`scripts/download_geo.py`/`/run_gse`/`preflight_accession()` 三條程式路徑查過，全部呼叫同一個 `efetch.fcgi`，沒有任何程式碼層級的繞道或 fallback 邏輯**——下方「本機先抓再上傳 CSV」是文件記載的人工操作步驟，不是程式碼；efetch 現在可用後這個步驟理論上不再必要，但保留不刪，因為無法排除防火牆規則未來又變回封鎖。也因為三條路徑共用同一呼叫，preflight 查到的存在性/規模對實際下載是可信的保證，不會有「preflight 說有、下載時卻拿到不同/較少欄位」的風險。

@@ -1,5 +1,5 @@
 # ── 檔頭註解（不是原始輸出的一部分；以下 165 列為未經編輯的實測）──
-# 來源：server 172.16.0.178，conda env `ciriquant`，`pip freeze`，2026-10-03 擷取。
+# 來源：分析用 server，conda env `ciriquant`，`pip freeze`，2026-10-03 擷取。
 #
 # 已知失真項（pip freeze 回報的版本是過時的 dist-info 殘留，不是實際執行版本）：
 #   scipy          pip freeze: 1.2.2   實際: 1.7.3   （conda 登記 + runtime import 皆為 1.7.3）
