@@ -832,6 +832,7 @@ function drawUpset() {
       tickvals: sets.map((_, j) => j),
       ticktext: sets.map(g => (labels[g] || g) + ' (' + (sSize[g] || 0) + ')'),
       tickfont: { size: 10 },
+      automargin: true,
       showgrid: false, zeroline: false, fixedrange: true,
     },
     shapes: [{
