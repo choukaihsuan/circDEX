@@ -592,18 +592,24 @@ def _de_split_tables(sig: pd.DataFrame, tumor_label: str = "tumor",
     ixn  = interactions or {}
     up   = sig[sig["log2FC"] > 0].copy()
     down = sig[sig["log2FC"] < 0].copy()
+    # Condition labels originate from user input (uploaded sample CSV); escape
+    # before interpolating into report HTML. Input is also validated upstream
+    # in web_ui._validate_condition(), but datasets configured by editing the
+    # metadata files directly bypass that path, so escape here too.
+    _tl = _html_mod.escape(tumor_label)
+    _nl = _html_mod.escape(normal_label)
     html_parts = []
     if not up.empty:
         html_parts.append(
-            f'<h3 style="color:#d62728">&#8593; Up-regulated in {tumor_label} '
+            f'<h3 style="color:#d62728">&#8593; Up-regulated in {_tl} '
             f'(log₂FC &gt; 0) — {len(up)} circRNAs</h3>'
         )
         html_parts.append(_dl_wrap(_de_table_clickable(up, ixn),
                                    "tbl_de_up", "de_upregulated.csv"))
     if not down.empty:
         html_parts.append(
-            f'<h3 style="color:#2CA02C">&#8595; Down-regulated in {tumor_label} / '
-            f'Up-regulated in {normal_label} (log₂FC &lt; 0) — {len(down)} circRNAs</h3>'
+            f'<h3 style="color:#2CA02C">&#8595; Down-regulated in {_tl} / '
+            f'Up-regulated in {_nl} (log₂FC &lt; 0) — {len(down)} circRNAs</h3>'
         )
         html_parts.append(_dl_wrap(_de_table_clickable(down, ixn),
                                    "tbl_de_dn", "de_downregulated.csv"))
@@ -1009,8 +1015,9 @@ def _sample_overview_section(
 
     def _cond_badge(c: str) -> str:
         color = "#2c6fad" if c == tumor_label else "#16a34a" if c == normal_label else "#888"
+        # c is a user-supplied condition label -> escape before HTML interpolation
         return (f'<span style="background:{color};color:white;padding:1px 8px;'
-                f'border-radius:10px;font-size:11px">{c}</span>')
+                f'border-radius:10px;font-size:11px">{_html_mod.escape(c)}</span>')
 
     tbody = ""
     for i, r in enumerate(rows):
@@ -1078,8 +1085,8 @@ def _sample_overview_section(
     return f"""
 <h2>Samples</h2>
 {_legacy_banner_html}{title_html}<div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 16px">
-  <div class="stat-box"><div class="num" style="color:#2c6fad">{n_case}</div><div class="lbl">{tumor_label.title()}</div></div>
-  <div class="stat-box"><div class="num" style="color:#16a34a">{n_ctrl}</div><div class="lbl">{normal_label.title()}</div></div>
+  <div class="stat-box"><div class="num" style="color:#2c6fad">{n_case}</div><div class="lbl">{_html_mod.escape(tumor_label.title())}</div></div>
+  <div class="stat-box"><div class="num" style="color:#16a34a">{n_ctrl}</div><div class="lbl">{_html_mod.escape(normal_label.title())}</div></div>
   {other_box}
 </div>
 <details style="margin:0 0 20px">

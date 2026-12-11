@@ -116,6 +116,46 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 csrf = CSRFProtect(app)
 
 
+@app.after_request
+def _set_security_headers(resp):
+    """Defense-in-depth response headers for every route.
+
+    CSP is deliberately report-compatible: the interactive report loads
+    Plotly from https://cdn.plot.ly and uses inline <script>/<style> blocks,
+    so 'unsafe-inline' is required for script-src/style-src here (removing it
+    would need the report's inline JS/CSS refactored out first). The
+    stored-XSS vector -- user-supplied sample condition labels interpolated
+    into report HTML -- is closed at the source by _validate_condition() plus
+    output-escaping in generate_report.py, so CSP's remaining role is the
+    hardening it still provides with 'unsafe-inline' present: no external
+    script origin other than cdn.plot.ly, object-src none, and locked-down
+    base-uri / form-action / frame-ancestors.  setdefault() so a route that
+    sets its own value is never clobbered.  HSTS is intentionally NOT set
+    here -- it belongs at the TLS-terminating proxy (nginx, circdex...),
+    and setting it from the app would also tag plain-HTTP direct-IP access.
+    """
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("Referrer-Policy", "same-origin")
+    resp.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.plot.ly; "
+        "style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; "
+        "font-src 'self' data:; "
+        # the report fetches binding-site sequences from the UCSC REST API
+        "connect-src 'self' https://api.genome.ucsc.edu; "
+        # the report embeds MultiQC as a data: URL iframe
+        "frame-src 'self' data:; "
+        "object-src 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'; "
+        "frame-ancestors 'self'",
+    )
+    return resp
+
+
 def _mask_email(email: str) -> str:
     """Partially obscure an email for display (e.g. queue table) — keep the
     first 2 chars of the local part + the domain, mask the rest."""
@@ -886,6 +926,36 @@ ACCESSION_RE = re.compile(r'^(GSE|PRJNA|SRP|SRX|SRS|SRR|ERP|DRP)\d+$')
 # accessions that are not valid individual run ids).
 SRR_RE = re.compile(r'^(SRR|ERR|DRR)\d+$')
 
+# Allowed charset for a sample condition/group label. These labels are
+# interpolated into the generated report's HTML (section headings, stat
+# boxes, Plotly titles), so an unrestricted value is a stored-XSS vector.
+# Permissive enough for real biology labels ("tumor", "PDAC", "LUAD-stage.II",
+# "normal (adjacent)") but excludes < > " ' & and other HTML-significant
+# characters; capped at 64 chars.
+CONDITION_RE = re.compile(r'^[A-Za-z0-9 _.+()/-]{1,64}$')
+
+# Upper bound on samples accepted in a single /run_manual submission. The
+# global MAX_CONTENT_LENGTH caps upload *bytes*, but a small CSV can still
+# enqueue an unbounded number of SRR downloads; this bounds queue/resource
+# blow-up (accidental or malicious) from one submission. Generous headroom
+# over any real dataset -- raise if a legitimately larger cohort is needed.
+MAX_SAMPLES_PER_SUBMISSION = 1000
+
+# Accepted file extensions for the uploaded sample table. Permissive: the
+# content is parsed as text regardless, this just rejects an obviously-wrong
+# upload early with a clear message.
+_SAMPLE_TABLE_EXTS = (".csv", ".tsv", ".txt")
+
+
+def _normalize_paired(val: str) -> str:
+    """Normalize the CSV 'paired' column to 'true'/'false'. Any unrecognized
+    value falls back to 'true' (the pipeline default), so an arbitrary string
+    from an uploaded CSV never reaches the pipeline's boolean parse."""
+    v = (val or "").strip().lower()
+    if v in ("false", "f", "0", "no", "n", "single", "se"):
+        return "false"
+    return "true"
+
 
 def _validate_accession(acc: str) -> str:
     """Stricter sibling of _validate_project_id for the GEO/SRA accession the
@@ -912,6 +982,39 @@ def _validate_srr(srr: str, context: str = "") -> str:
                                 f"(expected SRR/ERR/DRR + digits) -- entire "
                                 f"submission rejected, no rows were written")
     return srr
+
+
+def _validate_condition(cond: str, context: str = "") -> str:
+    """Validate one sample condition/group label from manual entry or CSV
+    upload. The label is interpolated into the generated report's HTML, so an
+    unrestricted value like '<img src=x onerror=alert(1)>' would be a stored-
+    XSS vector. Restrict to CONDITION_RE and reject (400) otherwise, mirroring
+    _validate_srr's fail-the-whole-submission behaviour (one bad row aborts the
+    submission rather than silently sanitizing it). Callers pass the label
+    already defaulted (e.g. ``cond or "tumor"``) so an empty value never
+    reaches here."""
+    cond = (cond or "").strip()
+    if not CONDITION_RE.match(cond):
+        where = f"{context}: " if context else ""
+        abort(400, description=f"invalid sample condition label ({where}{cond!r}) "
+                                f"(allowed: letters, digits, space, and _ . - + / ( ) ; "
+                                f"max 64 chars) -- entire submission rejected, "
+                                f"no rows were written")
+    return cond
+
+
+# A local sample name becomes a file name under raw_dir and is written into the
+# report, so no path separators and no HTML-significant characters.
+SAMPLE_NAME_RE = re.compile(r'^[A-Za-z0-9_][A-Za-z0-9_.+-]{0,127}$')
+
+
+def _validate_sample_name(name: str, context: str = "") -> str:
+    if not SAMPLE_NAME_RE.match(name):
+        where = f"{context}: " if context else ""
+        abort(400, description=f"invalid sample name ({where}{name!r}) "
+                               f"(allowed: letters, digits and _ . - + ; must not start "
+                               f"with '.' or '-'; max 128 chars) -- entire submission rejected")
+    return name
 
 
 def _is_within_root(candidate: Path, root: Path) -> bool:
@@ -1908,6 +2011,8 @@ def run_manual():
     _guard_reviewer_published(project_id)
     tumor_label  = request.form.get("tumor_label",  "tumor").strip()  or "tumor"
     normal_label = request.form.get("normal_label", "normal").strip() or "normal"
+    tumor_label  = _validate_condition(tumor_label, context="case label")
+    normal_label = _validate_condition(normal_label, context="control label")
     # Validate on a throwaway cfg (build_project_config only reads) so both
     # per-field and cross-field errors are rejected before metadata is written.
     overrides = _parse_params_or_400(request.form)
@@ -1922,7 +2027,17 @@ def run_manual():
     csv_file = request.files.get("csv_file")
     csv_text = request.form.get("csv_text", "")
     if csv_file and csv_file.filename:
-        csv_text = csv_file.read().decode("utf-8-sig")
+        # Light extension sanity check (content is parsed as text regardless;
+        # this just rejects an obviously-wrong upload early, e.g. an .xlsx/.bam).
+        if not csv_file.filename.lower().endswith(_SAMPLE_TABLE_EXTS):
+            abort(400, description="sample table must be a .csv/.tsv/.txt file "
+                                   "-- submission rejected")
+        # Decode as text; a binary / non-UTF-8 upload is a clear 400, not a 500.
+        try:
+            csv_text = csv_file.read().decode("utf-8-sig")
+        except UnicodeDecodeError:
+            abort(400, description="sample table is not valid UTF-8 text "
+                                   "(expected a plain CSV) -- submission rejected")
     if csv_text:
         reader  = csv.DictReader(io.StringIO(csv_text))
         for line_no, r in enumerate(reader, start=2):  # row 1 is the header
@@ -1934,11 +2049,17 @@ def run_manual():
             # requirement that a short-circuit never silently shrink the
             # sample list down to whatever happened to validate.
             srr = _validate_srr(srr, context=f"CSV row {line_no}")
+            cond = (r.get("condition") or r.get("group") or "tumor").strip()
+            cond = _validate_condition(cond, context=f"CSV row {line_no}")
             rows.append({
                 "srr_id":    srr,
-                "condition": (r.get("condition") or r.get("group") or "tumor").strip(),
-                "paired":    (r.get("paired") or "true").strip(),
+                "condition": cond,
+                "paired":    _normalize_paired(r.get("paired")),
             })
+            if len(rows) > MAX_SAMPLES_PER_SUBMISSION:
+                abort(400, description=f"too many samples in one submission "
+                                       f"(limit {MAX_SAMPLES_PER_SUBMISSION}) "
+                                       f"-- submission rejected")
     else:
         # Option B: manual SRR entries from the form
         srr_ids    = request.form.getlist("srr_id[]")
@@ -1949,7 +2070,12 @@ def run_manual():
             if not srr:
                 continue
             srr = _validate_srr(srr, context=f"entry {i}")
+            cond = _validate_condition(cond or "tumor", context=f"entry {i}")
             rows.append({"srr_id": srr, "condition": cond, "paired": "true"})
+            if len(rows) > MAX_SAMPLES_PER_SUBMISSION:
+                abort(400, description=f"too many samples in one submission "
+                                       f"(limit {MAX_SAMPLES_PER_SUBMISSION}) "
+                                       f"-- submission rejected")
 
     if not rows:
         return redirect(url_for("index"))
@@ -2096,6 +2222,16 @@ def run_local():
 
     if not samples:
         return redirect(url_for("index"))
+
+    tumor_label  = _validate_condition(tumor_label, context="case label")
+    normal_label = _validate_condition(normal_label, context="control label")
+    if not isinstance(samples, list) or not all(isinstance(s, dict) for s in samples):
+        abort(400, description="invalid samples list")
+    for i, s in enumerate(samples, start=1):
+        name = str(s.get("name") or "").strip()
+        if name:
+            _validate_sample_name(name, context=f"sample {i}")
+        _validate_condition(str(s.get("condition") or "tumor"), context=f"sample {i}")
 
     overrides = _parse_params_or_400(request.form)
 
