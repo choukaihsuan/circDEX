@@ -11,7 +11,7 @@
 # on 2026-10-31 with zero drift from the 2026-10-03 capture below.
 Flask==2.2.5
 Flask-WTF==1.1.1
-itsdangerous==2.1.2
+itsdangerous==2.2.0
 kaleido==0.2.1
 lxml==5.4.0
 Markdown==3.3.7
