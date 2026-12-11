@@ -1,14 +1,15 @@
+# Values from the rerun after the consensus de-duplication fix (2026-10-06); replaces the pre-deduplication version (commit decfd7b).
 item	value_19_datasets	value_15_datasets	source	location_in_v19
-total significant calls (sum over datasets)	4357	1591	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4 (opening paragraph)
-dataset with most calls	GSE192410=2346 (53.8% of total)	GSE171011=326 (20.5% of total)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph): GSE192410 share of all calls
-range of calls per dataset (min–max)	1–2346	6–326	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph): range of calls per dataset
-dataset with fewest calls	GSE229705=1	GSE148036=6	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph)
+total significant calls (sum over datasets)	4346	1580	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4 (opening paragraph)
+dataset with most calls	GSE192410=2346 (54.0% of total)	GSE171011=326 (20.6% of total)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph): GSE192410 share of all calls
+range of calls per dataset (min–max)	1–2346	4–326	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph): range of calls per dataset
+dataset with fewest calls	GSE229705=1	GSE148036=4	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4 (opening paragraph)
 n datasets	19	15	thesis_common.py DS19/DS15	throughout
 Type I share per dataset, range (%)	69.3–100.0	69.3–100.0	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.1; §4.1, §4.5; §5
 dataset with lowest Type I share	GSE136569 (69.3%)	GSE136569 (69.3%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 datasets with 100% Type I	2 (GSE229705;GSE148036)	1 (GSE148036)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4.1 refers to two datasets with 100% Type I; this becomes ONE dataset in the 15 set
-pooled Type I (n, %)	3813/4357 (87.5%)	1387/1591 (87.2%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
-pooled Type II (n, %)	544 (12.5%)	204 (12.8%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
+pooled Type I (n, %)	3802/4346 (87.5%)	1376/1580 (87.1%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
+pooled Type II (n, %)	544 (12.5%)	204 (12.9%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 sig calls with Type other than I/II (sanity, should be 0)	0	0	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 datasets where Type I > Type II	19/19	15/15	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4.1
 Type I/II: GSE113230	TypeI=212 (88.3%); TypeII=28 (11.7%); n=240	TypeI=212 (88.3%); TypeII=28 (11.7%); n=240	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
@@ -18,10 +19,10 @@ Type I/II: SRP156355	TypeI=144 (94.7%); TypeII=8 (5.3%); n=152	TypeI=144 (94.7%)
 Type I/II: GSE77509	TypeI=36 (87.8%); TypeII=5 (12.2%); n=41	TypeI=36 (87.8%); TypeII=5 (12.2%); n=41	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE130078	TypeI=9 (75.0%); TypeII=3 (25.0%); n=12	TypeI=9 (75.0%); TypeII=3 (25.0%); n=12	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE248612	TypeI=42 (91.3%); TypeII=4 (8.7%); n=46	TypeI=42 (91.3%); TypeII=4 (8.7%); n=46	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
-Type I/II: GSE221107	TypeI=52 (91.2%); TypeII=5 (8.8%); n=57	TypeI=52 (91.2%); TypeII=5 (8.8%); n=57	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
+Type I/II: GSE221107	TypeI=43 (89.6%); TypeII=5 (10.4%); n=48	TypeI=43 (89.6%); TypeII=5 (10.4%); n=48	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: PRJNA553289	TypeI=110 (94.0%); TypeII=7 (6.0%); n=117	TypeI=110 (94.0%); TypeII=7 (6.0%); n=117	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE229705	TypeI=1 (100.0%); TypeII=0 (0.0%); n=1	EXCLUDED	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
-Type I/II: GSE148036	TypeI=6 (100.0%); TypeII=0 (0.0%); n=6	TypeI=6 (100.0%); TypeII=0 (0.0%); n=6	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
+Type I/II: GSE148036	TypeI=4 (100.0%); TypeII=0 (0.0%); n=4	TypeI=4 (100.0%); TypeII=0 (0.0%); n=4	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE121842	TypeI=55 (84.6%); TypeII=10 (15.4%); n=65	TypeI=55 (84.6%); TypeII=10 (15.4%); n=65	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE136569	TypeI=138 (69.3%); TypeII=61 (30.7%); n=199	TypeI=138 (69.3%); TypeII=61 (30.7%); n=199	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
 Type I/II: GSE143797	TypeI=50 (89.3%); TypeII=6 (10.7%); n=56	TypeI=50 (89.3%); TypeII=6 (10.7%); n=56	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 7
@@ -37,10 +38,10 @@ direction: SRP156355	up=19; down=133; dominant=down (up share 12.5%)	up=19; down
 direction: GSE77509	up=5; down=36; dominant=down (up share 12.2%)	up=5; down=36; dominant=down (up share 12.2%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE130078	up=1; down=11; dominant=down (up share 8.3%)	up=1; down=11; dominant=down (up share 8.3%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE248612	up=10; down=36; dominant=down (up share 21.7%)	up=10; down=36; dominant=down (up share 21.7%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
-direction: GSE221107	up=4; down=53; dominant=down (up share 7.0%)	up=4; down=53; dominant=down (up share 7.0%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
+direction: GSE221107	up=3; down=45; dominant=down (up share 6.2%)	up=3; down=45; dominant=down (up share 6.2%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: PRJNA553289	up=23; down=94; dominant=down (up share 19.7%)	up=23; down=94; dominant=down (up share 19.7%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE229705	up=0; down=1; dominant=down (up share 0.0%)	EXCLUDED	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
-direction: GSE148036	up=0; down=6; dominant=down (up share 0.0%)	up=0; down=6; dominant=down (up share 0.0%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
+direction: GSE148036	up=0; down=4; dominant=down (up share 0.0%)	up=0; down=4; dominant=down (up share 0.0%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE121842	up=29; down=36; dominant=down (up share 44.6%)	up=29; down=36; dominant=down (up share 44.6%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE136569	up=110; down=89; dominant=up (up share 55.3%)	up=110; down=89; dominant=up (up share 55.3%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
 direction: GSE143797	up=8; down=48; dominant=down (up share 14.3%)	up=8; down=48; dominant=down (up share 14.3%)	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Figure 8; §3.4.2
@@ -53,7 +54,7 @@ datasets up-dominant / down-dominant / tie	6 / 13 / 0	5 / 10 / 0	data/<GSE>.de.t
 up-dominant datasets	GSE113230;GSE136569;GSE108735;GSE171011;GSE97239;GSE192849	GSE113230;GSE136569;GSE108735;GSE171011;GSE97239	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 down-dominant datasets	GSE58135;GSE133998;SRP156355;GSE77509;GSE130078;GSE248612;GSE221107;PRJNA553289;GSE229705;GSE148036;GSE121842;GSE143797;GSE192410	GSE133998;SRP156355;GSE77509;GSE130078;GSE248612;GSE221107;PRJNA553289;GSE148036;GSE121842;GSE143797	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 datasets with >=80% of calls in one direction	14/19	10/15	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
-pooled up / down calls	1287 / 3070	828 / 763	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	pooled is dominated by GSE192410 (down) in the 19 set
+pooled up / down calls	1286 / 3060	827 / 753	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	pooled is dominated by GSE192410 (down) in the 19 set
 §3.4.2 named examples hold in 15 set?	GSE192410 down-dominant; SRP156355 down; GSE113230 up; GSE108735 100% up	GSE192410 EXCLUDED (sentence must change); SRP156355 down; GSE113230 up; GSE108735 up=55 down=0	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§3.4.2
 organ sites: n distinct (paper naming)	13	12	thesis_common.META[...][0]	Abstract; §3.4; Figure 8 caption; §4.1, §4.5; §5
 organ sites: list	bladder, breast, colorectal, esophagus, kidney, liver, lung, nasopharynx, ovary, pancreas, prostate, stomach, thyroid	bladder, breast, colorectal, esophagus, kidney, liver, lung, nasopharynx, pancreas, prostate, stomach, thyroid		§3.4 (opening paragraph) lists 13
@@ -74,16 +75,16 @@ poly(A)-selected datasets included	GSE58135	none	per_dataset_summary.tsv	contrad
 RNase R-treated datasets	GSE97239; GSE192849	GSE97239	per_dataset_summary.tsv	
 reads/sample range (M, both mates, fastp pre-filter)	23–188	23–131	per_dataset_summary.tsv	
 read length range (bp)	50–150	100–150	per_dataset_summary.tsv	50/51 bp sets are GSE58135/GSE229705 (both excluded)
-recurrence: circRNAs significant in >=1 datasets	3671	1283	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
-recurrence: circRNAs significant in >=2 datasets	530	228	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
-recurrence: circRNAs significant in >=3 datasets	118	57	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
+recurrence: circRNAs significant in >=1 datasets	3664	1275	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
+recurrence: circRNAs significant in >=2 datasets	528	227	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
+recurrence: circRNAs significant in >=3 datasets	116	55	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
 recurrence: circRNAs significant in >=4 datasets	31	19	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
 recurrence: circRNAs significant in >=5 datasets	7	4	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	Abstract; §3.4.3; §4.1, §4.6; Figure 9a/b
 recurrence: exactly 5 datasets	7	4	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.6
 recurrence: max n datasets	5	5	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
-recurrence: unique circRNAs sig in >=1 dataset	3671	1283	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
-sensitivity: excluding only GSE192410 (>=2/>=3/>=4)	266/68/23	n/a	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.10 (sensitivity analysis excluding GSE192410); reproduced here for 18 datasets
-recurrence: 15-set tiers as shares of 15-set unique	-	2:17.8%; 3:4.4%; 4:1.5%; 5:0.3%	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
+recurrence: unique circRNAs sig in >=1 dataset	3664	1275	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
+sensitivity: excluding only GSE192410 (>=2/>=3/>=4)	265/66/23	n/a	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.10 (sensitivity analysis excluding GSE192410); reproduced here for 18 datasets
+recurrence: 15-set tiers as shares of 15-set unique	-	2:17.8%; 3:4.3%; 4:1.5%; 5:0.3%	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	
 §4.6 candidate chr15:63988323|64008672 (HERC1): n datasets	5	5	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.6 seven candidates; 19-set members: GSE133998;SRP156355;GSE248612;GSE121842;GSE171011
 §4.6 candidate chr19:23541232|23545527 (ZNF91): n datasets	5	5	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.6 seven candidates; 19-set members: GSE133998;GSE148036;GSE143797;GSE108735;GSE171011
 §4.6 candidate chr1:117944808|117963271 (MAN1A2): n datasets	5	5	data/<GSE>.de.tsv.gz (=<GSE>_results/de/de_results.tsv; sig = pvalue<0.05 & |log2FC|>1)	§4.6 seven candidates; 19-set members: GSE113230;GSE133998;GSE77509;GSE108735;GSE171011
