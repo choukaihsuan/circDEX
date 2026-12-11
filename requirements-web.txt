@@ -1,0 +1,25 @@
+# circDEX web / report layer — direct Python dependencies
+# =========================================================
+# Scope: ONLY the Flask web UI + report generation that gunicorn serves
+#   scripts/web_ui.py, scripts/generate_report.py, scripts/report_cache.py
+# The circRNA PIPELINE itself runs in the `ciriquant` conda env and is NOT
+# managed here (do not pip-install pipeline tools from this file).
+#
+# The floors below are SECURITY-ADVISORY minimums (see notes), not exact pins.
+# Before committing, pin the exact live versions and audit that environment —
+# that server env is the authoritative audit target, not this file:
+#     pip freeze | grep -iE '^(Flask|Flask-WTF|Werkzeug|pandas|PyYAML|plotly|gunicorn)=='
+#     pip-audit                  # audits the active env
+# (As of 2026-12-11 the LATEST release of every package below has no known
+#  advisory — `pip-audit` on a fresh install is clean — so upgrading is safe.)
+#
+# NOTE: these are TARGET versions. The live server still runs Python 3.7, which
+# cannot install all of them (Werkzeug 3.x needs Python >= 3.8).
+
+Flask>=2.3.3          # CVE-2023-30861: cached response may leak session cookie (fixed 2.3.2/2.2.5)
+Flask-WTF>=1.2.1      # CSRF protection used by the app (CSRFProtect)
+Werkzeug>=3.0.6       # CVE-2024-49767 multipart resource exhaustion; CVE-2024-49766 safe_join (fixed 3.0.6)
+gunicorn>=22.0.0      # CVE-2024-1135: HTTP request smuggling via Transfer-Encoding (fixed 22.0.0) — relevant since A3
+pandas>=1.5.0
+PyYAML>=6.0
+plotly>=5.0.0         # server-side report charts (plotly.graph_objects) + cdn.plot.ly client runtime

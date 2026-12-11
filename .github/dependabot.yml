@@ -1,0 +1,25 @@
+# Dependabot — automated dependency update PRs + security alerts.
+# Docs: https://docs.github.com/code-security/dependabot
+# The "pip" ecosystem scans requirements*.txt in `directory`; requirements-web.txt
+# at the repo root is picked up automatically.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "security"
+    commit-message:
+      prefix: "deps"
+
+  # Keeps GitHub Actions workflow pins current. Harmless if no workflows exist
+  # yet; remove this block if you never add .github/workflows/.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
