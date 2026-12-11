@@ -2738,6 +2738,7 @@ def _load_cross_dataset_data() -> dict:
 
             # Gene names from isoform_groups.tsv
             gene_map: dict = {}
+            tx_map: dict = {}
             iso_file = Path(results_dir) / "circRNA" / "isoform_groups.tsv"
             if iso_file.exists():
                 try:
@@ -2745,6 +2746,12 @@ def _load_cross_dataset_data() -> dict:
                     if "circ_id" in iso.columns and "gene_name" in iso.columns:
                         gene_map = dict(zip(iso["circ_id"].astype(str),
                                             iso["gene_name"].astype(str)))
+                    # transcript_id only present in isoform_groups.tsv produced
+                    # after the transcript-id annotation change; absent -> empty.
+                    if "circ_id" in iso.columns and "transcript_id" in iso.columns:
+                        tx_map = {k: v for k, v in zip(iso["circ_id"].astype(str),
+                                                       iso["transcript_id"].astype(str))
+                                  if v and str(v) not in ("nan", "None", "")}
                 except Exception:
                     pass
 
@@ -2775,6 +2782,7 @@ def _load_cross_dataset_data() -> dict:
                                         df.get("Type", df.get("type_", "")).tolist()))
                                 if "Type" in df.columns else {},
                 "gene_map":    gene_map,
+                "tx_map":      tx_map,
                 "cb_map":      cb_map,
                 "study_title": cfg.get("study_title", ""),
                 "tumor_label": de_cfg.get("tumor_label", "tumor"),
@@ -2843,6 +2851,9 @@ def cross_dataset():
         cb_id = next((dataset_results[g]["cb_map"].get(cid, "")
                       for g in dataset_order if cid in dataset_results.get(g, {}).get("cb_map", {})),
                      "")
+        transcript_id = next((dataset_results[g]["tx_map"].get(cid, "")
+                              for g in dataset_order if cid in dataset_results.get(g, {}).get("tx_map", {})),
+                             "")
 
         lfcs = [v["lfc"] for v in appearances.values()]
         all_up = all(l > 0 for l in lfcs)
@@ -2856,6 +2867,7 @@ def cross_dataset():
         recurrent.append({
             "circ_id":     cid,
             "gene_name":   gene_name or "—",
+            "transcript_id": transcript_id or "—",
             "circbase_id": cb_id or "novel",
             "n_datasets":  n_ds,
             "appearances": appearances,

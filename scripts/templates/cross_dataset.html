@@ -328,6 +328,7 @@
           <th class="rank-col">#</th>
           <th onclick="sortTable('circ_id')"      data-col="circ_id">circRNA ID</th>
           <th onclick="sortTable('gene_name')"    data-col="gene_name">Host Gene</th>
+          <th onclick="sortTable('transcript_id')" data-col="transcript_id">Transcript ID</th>
           <th onclick="sortTable('circbase_id')"  data-col="circbase_id">circBase ID</th>
           <th onclick="sortTable('n_datasets')"   data-col="n_datasets"># Datasets</th>
           <th onclick="sortTable('avg_abs_lfc')"  data-col="avg_abs_lfc">Avg |log2FC|</th>
@@ -340,6 +341,7 @@
       <tr data-n="{{ r.n_datasets }}"
           data-circ="{{ r.circ_id }}"
           data-gene="{{ r.gene_name }}"
+          data-tx="{{ r.transcript_id }}"
           data-cb="{{ r.circbase_id }}"
           data-nds="{{ r.n_datasets }}"
           data-lfc="{{ r.avg_abs_lfc }}"
@@ -348,6 +350,7 @@
         <td class="rank-col">{{ loop.index }}</td>
         <td><span class="circ-id">{{ r.circ_id }}</span></td>
         <td>{{ r.gene_name }}</td>
+        <td style="font-family:ui-monospace,monospace;font-size:11px">{{ r.transcript_id }}</td>
         <td>
           {% if r.circbase_id != 'novel' %}
             <a class="cb-id" href="https://www.circbase.org/cgi-bin/singlerecord.cgi?id={{ r.circbase_id }}"
@@ -859,7 +862,7 @@ function _setDirArrow(cell, dir) {
 // 平均 |log2FC| 依子集近似重算（每組僅小數一位）。
 function _syncRowDetail(tr, scopeSet) {
   const minis = Array.from(tr.querySelectorAll('.ds-mini'));
-  const dirCell = tr.cells[6], lfcCell = tr.cells[5];
+  const dirCell = tr.cells[7], lfcCell = tr.cells[6];
   const total = minis.length;
   let viewLfc = tr.dataset.lfc, viewDir = tr.dataset.dir, approx = false;
   if (!scopeSet) {
@@ -959,7 +962,7 @@ function sortTable(col) {
   });
 
   const tbody = document.getElementById('rec-tbody');
-  const _attr = { circ_id:'circ', gene_name:'gene', circbase_id:'cb', n_datasets:'nds', avg_abs_lfc:'vlfc', direction:'vdir' };
+  const _attr = { circ_id:'circ', gene_name:'gene', transcript_id:'tx', circbase_id:'cb', n_datasets:'nds', avg_abs_lfc:'vlfc', direction:'vdir' };
   const _getv = (tr, c) => {
     const a = _attr[c] || c;
     let v = tr.dataset[a];
@@ -985,7 +988,7 @@ function sortTable(col) {
 
 // ── CSV export ───────────────────────────────────────────────────────────────
 function exportCSV() {
-  const header = ['circ_id','gene_name','circbase_id','n_datasets','avg_abs_lfc','direction'];
+  const header = ['circ_id','gene_name','transcript_id','circbase_id','n_datasets','avg_abs_lfc','direction'];
   const rows = [header.join(',')];
   document.querySelectorAll('#rec-tbody tr').forEach(tr => {
     // Export exactly what's currently visible in the table (filterTable()
@@ -993,7 +996,7 @@ function exportCSV() {
     // tr.dataset.nds in sync), rather than re-deriving a possibly stale count.
     if (tr.style.display === 'none') return;
     rows.push([
-      tr.dataset.circ, tr.dataset.gene, tr.dataset.cb,
+      tr.dataset.circ, tr.dataset.gene, tr.dataset.tx, tr.dataset.cb,
       tr.dataset.nds,
       (tr.dataset.vlfc !== undefined ? tr.dataset.vlfc : tr.dataset.lfc),
       (tr.dataset.vdir !== undefined ? tr.dataset.vdir : tr.dataset.dir)
