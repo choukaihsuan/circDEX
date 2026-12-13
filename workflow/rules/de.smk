@@ -205,31 +205,50 @@ rule predict_interactions:
 # New outputs only (no change to the rank_biomarkers rule above), so published datasets
 # are not scheduled for upstream reruns; see the dry-run record in audit/.
 import csv as _csv
-_LOO_SAMPLES = [r["srr_id"] for r in _csv.DictReader(open(config["groups"], encoding="utf-8"))]
-_LOO_OUT = ([f"{RESULTS_DIR}/de/loo/{d}/{m}.tsv" for d in ["NONE"] + _LOO_SAMPLES
-             for m in ("edger", "deseq2", "limma")]
-            + [f"{RESULTS_DIR}/de/loo/run_info.tsv"])
+from collections import Counter as _Counter
+_LOO_ROWS    = list(_csv.DictReader(open(config["groups"], encoding="utf-8")))
+_LOO_SAMPLES = [r["srr_id"] for r in _LOO_ROWS]
+# Leave-one-sample-out needs every single-sample drop to leave >= 4 samples AND
+# >= 2 per condition (see scripts/loo_stability.R, which hard-stops otherwise).
+# That holds for every drop iff each condition arm has >= 3 samples. A dataset
+# below that (a 2+2 end-to-end test, or a small reviewer submission) CANNOT support
+# LOO, so skip it gracefully instead of hard-failing the whole run with no report:
+# rank_biomarkers.py already degrades to "stability NOT run" when given no
+# --loo-dir (pass_default = three-method only), so the report still builds.
+# Every published dataset has >= 3 per arm, so _LOO_ENABLED is True for them and
+# both the loo outputs and the rank command stay byte-for-byte identical -- this
+# change schedules no upstream reruns.
+_LOO_COND    = _Counter((r.get("condition") or r.get("group") or "").strip() for r in _LOO_ROWS)
+_LOO_ENABLED = (_LOO_COND.get(config["de"]["tumor_label"], 0) >= 3
+                and _LOO_COND.get(config["de"]["normal_label"], 0) >= 3)
+_LOO_OUT = (([f"{RESULTS_DIR}/de/loo/{d}/{m}.tsv" for d in ["NONE"] + _LOO_SAMPLES
+              for m in ("edger", "deseq2", "limma")]
+             + [f"{RESULTS_DIR}/de/loo/run_info.tsv"])
+            if _LOO_ENABLED else [])
 _BM_V2_PRIMARY = {"edgeR": "de_results.tsv", "DESeq2": "de_results_deseq2.tsv",
                   "limma": "de_results_limma.tsv"}
 
 
-rule loo_stability:
-    """Leave-one-sample-out runs of the three DE chains (mirrors analysis.R; paired if patient_id)."""
-    input:
-        matrix = RESULTS_DIR + "/circRNA/count_matrix.tsv",
-        fsj    = RESULTS_DIR + "/circRNA/fsj_count_matrix.tsv",
-        groups = config["groups"],
-    output:
-        _LOO_OUT
-    params:
-        results_dir  = RESULTS_DIR,
-        out_dir      = RESULTS_DIR + "/de/loo",
-        tumor        = config["de"]["tumor_label"],
-        normal       = config["de"]["normal_label"],
-    log: "logs/loo_stability.log"
-    shell:
-        "Rscript scripts/loo_stability.R {params.results_dir} {input.groups} {params.out_dir} "
-        "{params.tumor} {params.normal} > {log} 2>&1"
+# Only defined when LOO is computable (>= 3 per arm). For a smaller dataset the
+# rule does not exist and _LOO_OUT is empty, so nothing requests its outputs.
+if _LOO_ENABLED:
+    rule loo_stability:
+        """Leave-one-sample-out runs of the three DE chains (mirrors analysis.R; paired if patient_id)."""
+        input:
+            matrix = RESULTS_DIR + "/circRNA/count_matrix.tsv",
+            fsj    = RESULTS_DIR + "/circRNA/fsj_count_matrix.tsv",
+            groups = config["groups"],
+        output:
+            _LOO_OUT
+        params:
+            results_dir  = RESULTS_DIR,
+            out_dir      = RESULTS_DIR + "/de/loo",
+            tumor        = config["de"]["tumor_label"],
+            normal       = config["de"]["normal_label"],
+        log: "logs/loo_stability.log"
+        shell:
+            "Rscript scripts/loo_stability.R {params.results_dir} {input.groups} {params.out_dir} "
+            "{params.tumor} {params.normal} > {log} 2>&1"
 
 
 rule rank_biomarkers_v2:
@@ -255,7 +274,7 @@ rule rank_biomarkers_v2:
         de_sig_by           = config["de"].get("de_sig_by", "pvalue"),
         cross_method_min    = config["de"].get("biomarker", {}).get("cross_method_min", 3),
         stability_min_ratio = config["de"].get("biomarker", {}).get("stability_min_ratio", 0.5),
-        loo_dir             = RESULTS_DIR + "/de/loo",
+        loo_dir_arg         = ("--loo-dir " + RESULTS_DIR + "/de/loo") if _LOO_ENABLED else "",
         # Same wiring as the rank_biomarkers rule: emit --components-json only when the
         # weights differ from the equal-weight default (default output is unchanged).
         components_arg = (
@@ -286,7 +305,7 @@ rule rank_biomarkers_v2:
         "--annot {input.annot} --isoforms {input.isoforms} --interactions {input.interactions} "
         "--output {output.candidates} --status-json {output.status} "
         "--fdr {params.fdr} --lfc {params.lfc} --de-sig-by {params.de_sig_by} "
-        "--loo-dir {params.loo_dir} --cross-method-min {params.cross_method_min} "
+        "{params.loo_dir_arg} --cross-method-min {params.cross_method_min} "
         "--stability-min-ratio {params.stability_min_ratio} {params.components_arg} "
         "{params.sig_cap_arg} {params.fc_cap_arg} {params.stability_max_arg} > {log} 2>&1"
 
