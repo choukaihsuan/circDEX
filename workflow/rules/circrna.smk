@@ -24,7 +24,18 @@ import os
 _DISK_GB_PER_SAMPLE_ESTIMATE = 200
 
 wildcard_constraints:
-    srr = r"[A-Z]+\d+"
+    # Sample identifier, used throughout the DAG as a path segment. Originally
+    # [A-Z]+\d+ (SRA run accessions only), which rejects reviewer-uploaded local
+    # FASTQ names such as tumor_01 or Sample-A_S1_L001 -> the DAG cannot be built
+    # and the run fails. Widened to the same charset the web UI enforces in
+    # _validate_sample_name / SAMPLE_NAME_RE (letters, digits, _ . + -; first
+    # char excludes . - + so no leading dot and no option-like name). SRA
+    # accessions still match, so published datasets build an identical DAG with
+    # no path/command change (no reruns). {srr} only ever appears as a
+    # directory-anchored path segment (.../{srr}/..., .../{srr}/{srr}.gtf), so a
+    # '.' in a name is not ambiguous -- validate with `snakemake -n` on a
+    # synthetic groups file of edge-case names before relying on it.
+    srr = r"[A-Za-z0-9_][A-Za-z0-9_.+-]*"
 
 
 rule check_ciriquant_config:
