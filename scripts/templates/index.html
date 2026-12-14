@@ -775,7 +775,7 @@
           <input type="file" id="csv-upload" name="csv_file" accept=".csv,.tsv,.txt"
                  onchange="showFileName(this)">
         </div>
-        <div class="upload-label">CSV format: <code>srr_id,condition</code> (first row is header)</div>
+        <div class="upload-label">CSV format: <code>srr_id,condition,patient_id</code> (first row is header; third column optional)</div>
         <div class="upload-label" style="margin-top:4px;">Optional column: <code>patient_id</code>. Give one patient ID per sample to run a paired design (tumor vs normal within each patient &mdash; higher power for matched pairs). Must be filled for all samples or none.</div>
 
         <!-- GSE113230 example table -->
