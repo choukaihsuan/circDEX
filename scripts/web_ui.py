@@ -2786,6 +2786,31 @@ def serve_report(job_id: str):
     return Response(html, mimetype="text/html")
 
 
+@app.route("/report/dataset/<gse_id>")
+def serve_report_by_dataset(gse_id: str):
+    """Serve a dataset's report by accession, independent of the job registry.
+    The cross-dataset table keys on the accession and every dataset shown there
+    has results on disk, so this links them all -- including early datasets whose
+    registry entries were lost. _load_existing_project_config_or_404 validates the
+    id (the path-traversal choke point) and 404s when no such project exists."""
+    from flask import abort, Response
+    cfg = _load_existing_project_config_or_404(gse_id)
+    results_dir = cfg.get("results_dir", "")
+    report_path = Path(results_dir) / "report.html"
+    if not report_path.exists():
+        abort(404)
+    html = report_path.read_text(encoding="utf-8", errors="replace")
+    # Older reports use the MultiQC placeholder; point it at a registry job's /qc/
+    # when one exists (newer reports embed MultiQC as a data: iframe and have no
+    # placeholder, so this is a no-op for them).
+    if "__MULTIQC_URL__" in html:
+        _reg = load_registry()
+        _jid = next((k for k, v in _reg.items()
+                     if str(v.get("gse_id", "")).strip().upper() == str(gse_id).strip().upper()), None)
+        html = html.replace("__MULTIQC_URL__", f"/qc/{_jid}" if _jid else "about:blank", 1)
+    return Response(html, mimetype="text/html")
+
+
 @app.route("/download/<job_id>")
 def download_report(job_id: str):
     """Force-download the HTML report."""
@@ -3106,22 +3131,13 @@ def cross_dataset():
     }
     upset_json = _json.dumps(upset_data, ensure_ascii=False)
 
-    # Per-dataset report links for the Dataset Overview table. The /report route
-    # keys on a job id (it rewrites the per-job MultiQC link), and every job of a
-    # given accession resolves to the same {accession}_results/report.html, so any
-    # registry job for the accession serves the right report. Pick the most recent
-    # by start_time; datasets with no registry job stay unlinked.
-    _reg = load_registry()
-    _best_job: dict = {}            # gse_id -> (start_time, job_id)
-    for _jid, _job in _reg.items():
-        _g = _job.get("gse_id")
-        if not _g:
-            continue
-        _st = _job.get("start_time") or ""
-        if _g not in _best_job or _st >= _best_job[_g][0]:
-            _best_job[_g] = (_st, _jid)
-    report_urls = {_g: url_for("serve_report", job_id=_jid)
-                   for _g, (_st, _jid) in _best_job.items() if _g in dataset_results}
+    # Per-dataset report links for the Dataset Overview table, keyed on the
+    # accession (the table's own key) via /report/dataset/<accession>. This is
+    # registry-independent: every dataset shown here has results on disk, so all
+    # of them link -- including early datasets whose registry job entries were
+    # lost (the earlier job-id-based build left those unlinked).
+    report_urls = {_g: url_for("serve_report_by_dataset", gse_id=_g)
+                   for _g in dataset_results}
 
     return render_template(
         "cross_dataset.html",
