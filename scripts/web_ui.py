@@ -778,7 +778,7 @@ def _submitted_samples(rows: list) -> list:
     """Submitted rows in the form report_cache.samples_from_project() reads them back."""
     out = []
     for r in rows:
-        d = {k: str(r[k]).strip() for k in ("srr_id", "condition", "fastq_1", "fastq_2") if r.get(k)}
+        d = {k: str(r[k]).strip() for k in ("srr_id", "condition", "patient_id", "fastq_1", "fastq_2") if r.get(k)}
         d["paired"] = str(r.get("paired") or "true").strip().lower()
         out.append(d)
     return out
@@ -1015,6 +1015,18 @@ def _validate_sample_name(name: str, context: str = "") -> str:
                                f"(allowed: letters, digits and _ . - + ; must not start "
                                f"with '.' or '-'; max 128 chars) -- entire submission rejected")
     return name
+
+
+def _validate_patient_id(pid: str, context: str = "") -> str:
+    """Validate a patient_id from an uploaded sample CSV. It becomes a factor in
+    the paired DE design (~ patient + condition) and is shown in the report, so
+    it must be a clean identifier (same charset as a sample name)."""
+    if not SAMPLE_NAME_RE.match(pid):
+        where = f"{context}: " if context else ""
+        abort(400, description=f"invalid patient_id ({where}{pid!r}) "
+                               f"(allowed: letters, digits and _ . - + ; must not start "
+                               f"with '.' or '-'; max 128 chars) -- entire submission rejected")
+    return pid
 
 
 def _is_within_root(candidate: Path, root: Path) -> bool:
@@ -2051,11 +2063,18 @@ def run_manual():
             srr = _validate_srr(srr, context=f"CSV row {line_no}")
             cond = (r.get("condition") or r.get("group") or "tumor").strip()
             cond = _validate_condition(cond, context=f"CSV row {line_no}")
-            rows.append({
+            row = {
                 "srr_id":    srr,
                 "condition": cond,
                 "paired":    _normalize_paired(r.get("paired")),
-            })
+            }
+            # Optional patient_id column -> paired DE design (~ patient + condition)
+            # and a consistent cache fingerprint on re-submit. Preserved here so a
+            # matched-pair upload no longer needs manual patching of the groups file.
+            pid = (r.get("patient_id") or r.get("patient") or "").strip()
+            if pid:
+                row["patient_id"] = _validate_patient_id(pid, context=f"CSV row {line_no}")
+            rows.append(row)
             if len(rows) > MAX_SAMPLES_PER_SUBMISSION:
                 abort(400, description=f"too many samples in one submission "
                                        f"(limit {MAX_SAMPLES_PER_SUBMISSION}) "
@@ -2079,6 +2098,15 @@ def run_manual():
 
     if not rows:
         return redirect(url_for("index"))
+
+    # patient_id is all-or-none: a paired design needs every sample assigned to a
+    # patient, and keeping the groups table either 2-column or 3-column (never
+    # mixed) keeps its cache fingerprint well-defined. A partial column is rejected.
+    _n_pid = sum(1 for r in rows if r.get("patient_id"))
+    if _n_pid and _n_pid != len(rows):
+        abort(400, description="patient_id must be given for every sample or for none "
+                               "(a paired design needs all samples assigned to a patient) "
+                               "-- submission rejected")
 
     # Before anything is written: is there already a report for exactly this?
     probe.setdefault("de", {}).update(tumor_label=tumor_label, normal_label=normal_label)
@@ -2105,12 +2133,16 @@ def run_manual():
             for r in rows:
                 w.writerow({"srr_id": r["srr_id"], "paired": r.get("paired", "true")})
 
+    _grp_fields = ["srr_id", "condition"] + (["patient_id"] if _n_pid else [])
     for gp in (grp_path, proj_grp_path):
         with open(gp, "w", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["srr_id", "condition"])
+            w = csv.DictWriter(f, fieldnames=_grp_fields)
             w.writeheader()
             for r in rows:
-                w.writerow({"srr_id": r["srr_id"], "condition": r["condition"]})
+                grp_row = {"srr_id": r["srr_id"], "condition": r["condition"]}
+                if _n_pid:
+                    grp_row["patient_id"] = r["patient_id"]
+                w.writerow(grp_row)
 
     # ── Update config ───────────────────────────────────────────────────────────
     cfg = build_project_config(project_id, source_type="local", threads=cores)
