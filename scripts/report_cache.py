@@ -52,7 +52,15 @@ SCHEMA = 1
 # Config keys that are identity / path / resource, NOT result-defining. Stripped
 # before fingerprinting. Everything else in the config is kept (conservative).
 _TOP_LEVEL_EXCLUDE = {
-    "project_id", "study_title", "raw_dir", "trimmed_dir", "results_dir",
+    "project_id", "study_title",
+    "study_title_source",            # where the (cosmetic) title came from, e.g.
+                                     # "bioproject_desc" when auto-fetched; like
+                                     # study_title it is report-heading metadata and
+                                     # does not change the circRNA set. Must be
+                                     # stripped too, or an auto-fetched title (which
+                                     # sets this on the stored config but not on the
+                                     # submit-time probe) makes "identical" never match.
+    "raw_dir", "trimmed_dir", "results_dir",
     "metadata", "groups", "data_root",
     "notify",                        # who gets the e-mail
     "threads",                       # resource knob; does not change the circRNA set
