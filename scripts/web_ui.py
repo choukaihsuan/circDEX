@@ -2973,7 +2973,7 @@ def cross_dataset():
                                recurrent=[], heatmap_json="null",
                                organ_groups={}, organ_groups_json="{}",
                                upset_json="null",
-                               dataset_meta=_DATASET_META,
+                               dataset_meta=_DATASET_META, report_urls={},
                                total_datasets=0, total_recurrent=0)
 
     # Canonical dataset order: tissue first, then by n_sig descending
@@ -3106,11 +3106,29 @@ def cross_dataset():
     }
     upset_json = _json.dumps(upset_data, ensure_ascii=False)
 
+    # Per-dataset report links for the Dataset Overview table. The /report route
+    # keys on a job id (it rewrites the per-job MultiQC link), and every job of a
+    # given accession resolves to the same {accession}_results/report.html, so any
+    # registry job for the accession serves the right report. Pick the most recent
+    # by start_time; datasets with no registry job stay unlinked.
+    _reg = load_registry()
+    _best_job: dict = {}            # gse_id -> (start_time, job_id)
+    for _jid, _job in _reg.items():
+        _g = _job.get("gse_id")
+        if not _g:
+            continue
+        _st = _job.get("start_time") or ""
+        if _g not in _best_job or _st >= _best_job[_g][0]:
+            _best_job[_g] = (_st, _jid)
+    report_urls = {_g: url_for("serve_report", job_id=_jid)
+                   for _g, (_st, _jid) in _best_job.items() if _g in dataset_results}
+
     return render_template(
         "cross_dataset.html",
         datasets=dataset_results,
         dataset_order=dataset_order,
         dataset_meta=_DATASET_META,
+        report_urls=report_urls,
         recurrent=recurrent,
         heatmap_json=heatmap_json,
         organ_groups=organ_groups,
