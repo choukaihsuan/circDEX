@@ -3269,7 +3269,12 @@ function _renderDETables(method, md) {{
     const arrow=direction==='up'?'&#8593;':'&#8595;';
     const label=direction==='up'?`Up-regulated — ${{rows.length}} circRNAs`:`Down-regulated — ${{rows.length}} circRNAs`;
     const tid=`de-${{direction}}-table`;
-    let html=`<h3 style="color:${{color}}">${{arrow}} ${{label}}</h3><div style="overflow-x:auto"><table id="${{tid}}" class="table" border="0"><thead><tr>`;
+    // CSV download button for the dynamically rebuilt DE table. _renderDETables
+    // removes the server-rendered table and its .tbl-dl-bar, so without this the
+    // up/down CSV buttons vanish after load; re-add one wired to this table's id.
+    const _dlfname=direction==='up'?'de_upregulated.csv':'de_downregulated.csv';
+    const _dlbar=`<div class="tbl-dl-bar no-print"><button class="dl-btn" onclick="dlCSV('${{tid}}','${{_dlfname}}')">⬇ CSV</button></div>`;
+    let html=`<h3 style="color:${{color}}">${{arrow}} ${{label}}</h3>${{_dlbar}}<div style="overflow-x:auto"><table id="${{tid}}" class="table" border="0"><thead><tr>`;
     cols.forEach(c=>{{ html+=`<th>${{c}}</th>`; }});
     html+='</tr></thead><tbody>';
     rows.forEach(row=>{{
